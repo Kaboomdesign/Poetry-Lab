@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sonnet">
+  <title>PoetryLab AI — Ψηφιακό Εργαστήριο Ανάλυσης &amp; Ερμηνείας Νεοελληνικής Ποίησης</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sonnet style tokens */
+      --background: #f5efe0;
+      --surface-container-low: #f8f3e7;
+      --surface-container: #ece3cf;
+      --surface-container-high: #e4d8bf;
+
+      --on-surface: #1f1a17;
+      --on-surface-variant: #4a3f38;
+
+      --outline: #a8843f;
+      --outline-variant: #d8c7a3;
+
+      --primary: #6b1424;
+      --primary-hover: #500d19;
+      --on-primary: #f5efe0;
+      --primary-container: #efe0dc;
+      --on-primary-container: #4a0d18;
+      --secondary: #2f4a3a;
+      --secondary-container: #e3ece6;
+      --on-secondary-container: #1f3328;
+      --tertiary: #a8843f;
+      --error: #9b2c1f;
+      --on-error: #f5efe0;
+      --error-container: #f5e2df;
+
+      --data-1: #6b1424;
+      --data-2: #2f4a3a;
+      --data-3: #a8843f;
+      --data-4: #3d5a73;
+      --data-context: #9a8d7d;
+
+      /* 2. Greek-first font stack preserving Sonnet literary voice */
+      --font-headline: 'EB Garamond', 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Noto Serif', 'Crimson Pro', Georgia, serif;
+      --font-label: 'EB Garamond', 'Cormorant Garamond', Georgia, serif;
+
+      --rounded: 0px;
+      --rounded-lg: 0px;
+      --rounded-full: 9999px;
+
+      --gilt-rule: 1px solid var(--outline);
+      --gilt-rule-soft: 1px solid var(--outline-variant);
+      --ink-rule: 1px solid var(--on-surface-variant);
+      --gilt-frame-inset: 5px;
+
+      /* 3. Shared tokens */
+      --positive: #2f4a3a;
+      --warning: #7a5210;
+      --warning-container: #f3ead4;
+      --focus: #6b1424;
+
+      /* Type scale (Focused Tool, adjusted for Garamond/Noto Serif) */
+      --display-size: clamp(1.85rem, 1.45rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.3rem, 1.12rem + 0.55vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.96875rem, 0.93rem + 0.15vw, 1.05rem);
+      --label-size: 0.8125rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Centered Editorial Tool Header with single Gilt Double Frame */
+    .lab-header {
+      text-align: center;
+      padding: var(--space-lg) var(--space-xl);
+      background-color: var(--surface-container-low);
+      border: var(--gilt-rule);
+      outline: var(--gilt-rule);
+      outline-offset: calc(-1 * var(--gilt-frame-inset));
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin: 0 0 var(--space-xs) 0;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .lab-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-style: italic;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .lab-subtitle {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: 0 auto var(--space-md) auto;
+    }
+
+    .motto-strip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--gilt-rule-soft);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Status & Step Navigation Strip */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-block: var(--gilt-rule);
+      padding-block: var(--space-sm);
+    }
+
+    .status-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-md);
+    }
+
+    .status-poem-badge {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+
+    .status-progress-text {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Stepper Navigation */
+    .step-nav {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--gilt-rule-soft);
+    }
+
+    .step-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: transparent;
+      border: var(--gilt-rule-soft);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .step-btn:hover {
+      background-color: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+
+    .step-btn.is-active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .step-btn.is-done:not(.is-active) {
+      background-color: var(--surface-container-low);
+      border-color: var(--secondary);
+    }
+
+    .step-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: lining-nums;
+    }
+
+    .step-btn.is-active .step-num {
+      color: var(--on-primary);
+    }
+
+    .step-btn.is-done:not(.is-active) .step-num {
+      color: var(--secondary);
+    }
+
+    .step-name {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+
+    /* Main Studio Grid: Left Poem Folio + Right Active Lab Step */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .folio-column {
+      background-color: var(--surface-container-low);
+      border-top: var(--gilt-rule);
+      border-bottom: var(--gilt-rule);
+      padding: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    .folio-header {
+      border-bottom: var(--gilt-rule-soft);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .folio-kicker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .folio-title {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .folio-meta {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .folio-hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md) 0;
+      padding: var(--space-sm) var(--space-md);
+      border-left: 2px solid var(--outline);
+      background-color: var(--background);
+    }
+
+    .poem-stanzas {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .stanza-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stanza-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .verse-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: var(--space-xs);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .verse-row:hover {
+      background-color: var(--surface-container);
+      border-left-color: var(--outline);
+    }
+
+    .verse-row.is-selected {
+      background-color: var(--primary-container);
+      border-left-color: var(--primary);
+    }
+
+    .verse-row.has-note {
+      border-left-color: var(--secondary);
+    }
+
+    .verse-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: lining-nums tabular-nums;
+      text-align: right;
+      user-select: none;
+    }
+
+    .verse-text {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+    }
+
+    .verse-tag-pill {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--secondary);
+      border: 1px solid var(--secondary);
+      border-radius: var(--rounded-full);
+      padding: 1px 8px;
+      white-space: nowrap;
+    }
+
+    .verse-inspector {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--gilt-rule);
+    }
+
+    .evidence-drawer {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--gilt-rule-soft);
+    }
+
+    .evidence-list {
+      list-style: none;
+      margin: var(--space-sm) 0 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .evidence-item {
+      font-size: 0.875rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-left: 2px solid var(--secondary);
+      background-color: var(--background);
+    }
+
+    /* Right Workspace Column */
+    .workspace-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    .step-header {
+      border-bottom: var(--gilt-rule-soft);
+      padding-bottom: var(--space-sm);
+    }
+
+    .step-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .step-lead {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Buttons (Sonnet square corners) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+    }
+
+    .btn-quiet {
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .btn-quiet:hover:not(:disabled) {
+      background-color: var(--surface-container-low);
+      border-color: var(--outline);
+      color: var(--on-surface);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.85rem;
+    }
+
+    /* Tags / Pills */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--secondary);
+      border-radius: var(--rounded-full);
+      background-color: transparent;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .tag:hover {
+      background-color: var(--secondary-container);
+    }
+    .tag.is-selected {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Poem Choice Cards (Ruled layout) */
+    .poem-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .poem-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border-top: var(--gilt-rule);
+      border-bottom: var(--gilt-rule);
+      border-left: 1px solid var(--outline-variant);
+      border-right: 1px solid var(--outline-variant);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .poem-card:hover {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .poem-card.is-selected {
+      background-color: var(--primary-container);
+      border: 1px solid var(--primary);
+    }
+
+    .poem-card-poet {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .poem-card-title {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .poem-card-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Form Controls — Always visible labels above inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    .field-help {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .input-line, .textarea-box, .select-line {
+      width: 100%;
+      background-color: var(--surface-container-low);
+      border: none;
+      border-bottom: var(--ink-rule);
+      padding: var(--space-sm) var(--space-sm);
+      color: var(--on-surface);
+      line-height: 1.5;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select-line {
+      padding-right: 2rem;
+      cursor: pointer;
+    }
+
+    .textarea-box {
+      border: var(--gilt-rule-soft);
+      border-bottom: var(--ink-rule);
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    .input-line:focus, .textarea-box:focus, .select-line:focus {
+      border-bottom-color: var(--primary);
+      background-color: var(--background);
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+
+    .input-row > .field-group {
+      flex: 1 1 240px;
+    }
+
+    /* Radio option choices (Step 2) */
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .option-card:hover {
+      border-color: var(--outline);
+      background-color: var(--surface-container);
+    }
+
+    .option-card.is-selected {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .option-marker {
+      flex: 0 0 18px;
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-card.is-selected .option-marker::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+    }
+
+    /* Socratic AI Callout Panel */
+    .socratic-box {
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      border-top: var(--gilt-rule-soft);
+      border-bottom: var(--gilt-rule-soft);
+    }
+
+    .socratic-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .verse-quote {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.15em;
+      line-height: 1.5;
+      color: var(--secondary);
+      border-left: var(--gilt-rule);
+      padding-left: var(--space-md);
+      margin: var(--space-sm) 0;
+      max-width: 44ch;
+    }
+
+    /* Step 3 Symbol Explorer */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: var(--gilt-rule-soft);
+      padding-bottom: var(--space-sm);
+    }
+
+    .filter-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: transparent;
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .filter-tab.is-active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .symbol-item {
+      padding: var(--space-md);
+      border-bottom: var(--gilt-rule-soft);
+      background-color: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .symbol-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .symbol-title {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .symbol-kind {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      border: 1px solid var(--secondary);
+      border-radius: var(--rounded-full);
+      padding: 1px 10px;
+    }
+
+    .alt-reading-panel {
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border-left: 2px solid var(--secondary);
+    }
+
+    /* Step 4 Emotional Arc Chart (SVG + Sliders) */
+    .chart-wrap {
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border-block: var(--gilt-rule);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-sm) 0;
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--gilt-rule-soft);
+    }
+
+    .svg-chart-container {
+      width: 100%;
+      min-height: 230px;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Step 5 Dialogue Thread */
+    .dialogue-thread {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-height: 440px;
+      overflow-y: auto;
+      padding: var(--space-sm);
+      background-color: var(--surface-container-low);
+      border-block: var(--gilt-rule-soft);
+    }
+
+    .msg-card {
+      padding: var(--space-md);
+      border-left: 2px solid var(--outline);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .msg-card.is-user {
+      border-left-color: var(--secondary);
+      background-color: var(--surface-container);
+    }
+
+    .msg-card.is-ai {
+      border-left-color: var(--primary);
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .msg-card.is-user .msg-meta {
+      color: var(--secondary);
+    }
+
+    /* Step 6 Rubric & Synthesis */
+    .rubric-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border-block: var(--gilt-rule);
+    }
+
+    .rubric-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .rubric-item.is-met {
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .step-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--gilt-rule);
+    }
+
+    .inline-feedback {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--secondary);
+      min-height: 1.4em;
+    }
+
+    .inline-feedback.is-warning {
+      color: var(--warning);
+    }
+
+    .lab-footer {
+      text-align: center;
+      padding-top: var(--space-md);
+      border-top: var(--gilt-rule-soft);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Subtle page-turn fade for active step */
+    .step-panel-enter {
+      animation: pageReveal var(--dur-long) var(--ease-out);
+    }
+
+    @keyframes pageReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .step-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .lab-header {
+        padding: var(--space-md);
+      }
+      .step-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .folio-column {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- 1. Centered Literary Header with Gilt Double Frame -->
+    <header class="lab-header">
+      <p class="kicker">ΝΕΟΕΛΛΗΝΙΚΗ ΦΙΛΟΛΟΓΙΑ · ΛΟΓΟΤΕΧΝΙΚΟ ΕΡΓΑΣΤΗΡΙΟ</p>
+      <h1 class="lab-title">PoetryLab AI</h1>
+      <p class="lab-subtitle">
+        Ψηφιακό εργαστήριο καθοδηγούμενης ανάλυσης και ερμηνείας νεοελληνικής ποίησης.
+        Η τεχνητή νοημοσύνη λειτουργεί ως μαιευτικός συνομιλητής — δεν αντικαθιστά τον αναγνώστη.
+      </p>
+      <div class="motto-strip" aria-label="Παιδαγωγική μέθοδος">
+        <span>Σκέψου</span>
+        <span aria-hidden="true">·</span>
+        <span>Ανακάλυψε</span>
+        <span aria-hidden="true">·</span>
+        <span>Ερμήνευσε</span>
+      </div>
+    </header>
+
+    <!-- 2. Active Status & Utility Bar -->
+    <section class="status-bar" aria-label="Κατάσταση εργαστηρίου">
+      <div class="status-summary">
+        <span class="status-poem-badge" id="status-poem-title">Ιθάκη — Κ. Π. Καβάφης</span>
+        <span class="status-progress-text" id="status-progress-label">Πρόοδος: 0/6 ενότητες</span>
+      </div>
+      <div class="status-actions">
+        <span class="inline-feedback" id="global-feedback" role="status" aria-live="polite"></span>
+        <button type="button" class="btn btn-quiet btn-sm" id="btn-export-top" onclick="exportInterpretation()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Εξαγωγή (.txt)
+        </button>
+        <button type="button" class="btn btn-quiet btn-sm" id="btn-reset-lab" data-armed="false" onclick="handleResetLab(this)">
+          Επαναφορά
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Six-Step Lab Navigation -->
+    <nav class="step-nav" id="step-nav" aria-label="Ενότητες ερμηνευτικής ανάλυσης">
+      <button type="button" class="step-btn is-active" data-step="1" onclick="goToStep(1)">
+        <span class="step-num">Βήμα 1</span>
+        <span class="step-name">Επιλογή ποιήματος</span>
+      </button>
+      <button type="button" class="step-btn" data-step="2" onclick="goToStep(2)">
+        <span class="step-num">Βήμα 2</span>
+        <span class="step-name">Ανακάλυψη θέματος</span>
+      </button>
+      <button type="button" class="step-btn" data-step="3" onclick="goToStep(3)">
+        <span class="step-num">Βήμα 3</span>
+        <span class="step-name">Ποιητικός λόγος &amp; σύμβολα</span>
+      </button>
+      <button type="button" class="step-btn" data-step="4" onclick="goToStep(4)">
+        <span class="step-num">Βήμα 4</span>
+        <span class="step-name">Συναισθηματική προσέγγιση</span>
+      </button>
+      <button type="button" class="step-btn" data-step="5" onclick="goToStep(5)">
+        <span class="step-num">Βήμα 5</span>
+        <span class="step-name">Συνομιλία με ΤΝ</span>
+      </button>
+      <button type="button" class="step-btn" data-step="6" onclick="goToStep(6)">
+        <span class="step-num">Βήμα 6</span>
+        <span class="step-name">Τελική ερμηνεία</span>
+      </button>
+    </nav>
+
+    <!-- 4. Two-Column Studio Workspace -->
+    <main class="studio-grid">
+      <!-- Left Column: Interactive Poem Folio -->
+      <aside class="folio-column" aria-label="Κείμενο ποιήματος και τεκμήρια">
+        <div class="folio-header">
+          <p class="folio-kicker" id="folio-poet">Κ. Π. ΚΑΒΑΦΗΣ</p>
+          <h2 class="folio-title" id="folio-title">Ιθάκη</h2>
+          <p class="folio-meta" id="folio-meta">Ποιήματα (1911) · Πέντε στροφές, 37 στίχοι</p>
+        </div>
+
+        <p class="folio-hint" id="folio-hint">
+          Επίλεξε οποιονδήποτε στίχο για να τον τεκμηριώσεις με εκφραστικά μέσα ή να τον παραθέσεις στην ανάλυσή σου.
+        </p>
+
+        <div class="poem-stanzas" id="poem-stanzas"></div>
+
+        <!-- Selected Verse Action Inspector -->
+        <div class="verse-inspector" id="verse-inspector" hidden>
+          <p class="socratic-label" id="inspector-verse-ref">Επιλεγμένος στίχος</p>
+          <blockquote class="verse-quote" id="inspector-verse-text"></blockquote>
+          <div class="field-group">
+            <label class="field-label" for="inspector-trope-select">Εκφραστικό μέσο / σύμβολο στον στίχο</label>
+            <select class="select-line" id="inspector-trope-select">
+              <option value="Σύμβολο">Σύμβολο</option>
+              <option value="Μεταφορά">Μεταφορά</option>
+              <option value="Παρομοίωση">Παρομοίωση</option>
+              <option value="Εικόνα">Εικόνα</option>
+              <option value="Αντίθεση">Αντίθεση</option>
+              <option value="Επανάληψη">Επανάληψη / Προσωποποίηση</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-top: var(--space-sm);">
+            <label class="field-label" for="inspector-note-input">Σύντομη φιλολογική παρατήρηση</label>
+            <input type="text" class="input-line" id="inspector-note-input" placeholder="Π.χ. Υποδηλώνει τα εσωτερικά εμπόδια της ψυχής…">
+          </div>
+          <div class="input-row" style="margin-top: var(--space-sm);">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveVerseAnnotation()">Αποθήκευση επισήμανσης</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="citeSelectedVerseIntoStep()">Παράθεση στο ενεργό βήμα</button>
+          </div>
+        </div>
+
+        <!-- Accumulated Textual Evidence -->
+        <div class="evidence-drawer">
+          <p class="kicker" style="margin-bottom: var(--space-xs);">Τεκμήρια από το κείμενο (<span id="evidence-count">0</span>)</p>
+          <ul class="evidence-list" id="evidence-list"></ul>
+        </div>
+      </aside>
+
+      <!-- Right Column: Step-by-Step Interactive Lab -->
+      <section class="workspace-column" id="workspace-panel" aria-live="polite"></section>
+    </main>
+
+    <!-- 5. Source & Pedagogical Note -->
+    <footer class="lab-footer">
+      <p style="margin: 0;">
+        Διαδραστική εκπαιδευτική micro-app βασισμένη στον οδηγό <em>«Ψηφιακό εργαστήριο ανάλυσης και ερμηνείας λογοτεχνικού κειμένου»</em> (Νεοελληνική Φιλολογία – Λογοτεχνία).
+        Όλες οι απαντήσεις αποθηκεύονται τοπικά στον χώρο εργασίας σας.
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =====================================================================
+       1. LITERARY CORPUS & PEDAGOGICAL KNOWLEDGE BASE
+       ===================================================================== */
+    const POEMS = {
+      ithaki: {
+        id: `ithaki`,
+        poet: `Κ. Π. Καβάφης`,
+        poetCaps: `Κ. Π. ΚΑΒΑΦΗΣ`,
+        title: `Ιθάκη`,
+        meta: `Ποιήματα (1911) · Συμβολικό – φιλοσοφικό ποίημα`,
+        summary: `Η ομηρική επιστροφή μεταπλάθεται σε αλληγορία του ανθρώπινου βίου, της γνώσης και της εσωτερικής ωρίμανσης.`,
+        stanzas: [
+          [
+            `Σα βγεις στον πηγαιμό για την Ιθάκη,`,
+            `να εύχεσαι νάναι μακρύς ο δρόμος,`,
+            `γεμάτος περιπέτειες, γεμάτος γνώσεις.`,
+            `Τους Λαιστρυγόνας και τους Κύκλωπας,`,
+            `τον θυμωμένο Ποσειδώνα μη φοβάσαι,`,
+            `τέτοια στον δρόμο σου ποτέ σου δεν θα βρεις,`,
+            `αν μέν’ η σκέψις σου υψηλή, αν εκλεκτή`,
+            `συγκίνησις το πνεύμα και το σώμα σου αγγίζει.`,
+            `Τους Λαιστρυγόνας και τους Κύκλωπας,`,
+            `τον άγριο Ποσειδώνα δεν θα συναντήσεις,`,
+            `αν δεν τους κουβανείς μες στην ψυχή σου,`,
+            `αν η ψυχή σου δεν τους στήνει εμπρός σου.`
+          ],
+          [
+            `Να εύχεσαι νάναι μακρύς ο δρόμος.`,
+            `Πολλά τα καλοκαιρινά πρωιά να είναι`,
+            `που με τι ευχαρίστησι, με τι χαρά`,
+            `θα μπαίνεις σε λιμένας πρωτοειδωμένους·`,
+            `να σταματήσεις σ’ εμπορεία Φοινικικά,`,
+            `και τες καλές πραγμάτειες ν’ αποκτήσεις,`,
+            `σεντέφια και κοράλλια, κεχριμπάρια κ’ έβενους,`,
+            `και ηδονικά μυρωδικά κάθε λογής,`,
+            `όσο μπορείς πιο άφθονα ηδονικά μυρωδικά·`,
+            `σε πόλεις Αιγυπτιακές πολλές να πας,`,
+            `να μάθεις και να μάθεις απ’ τους σπουδασμένους.`
+          ],
+          [
+            `Πάντα στον νου σου νάχεις την Ιθάκη.`,
+            `Το φθάσιμον εκεί είν’ ο προορισμός σου.`,
+            `Αλλά μη βιάζεις το ταξίδι διόλου.`,
+            `Καλλίτερα χρόνια πολλά να διαρκέσει·`,
+            `και γέρος πια ν’ αράξεις στο νησί,`,
+            `πλούσιος με όσα κέρδισες στον δρόμο,`,
+            `μη προσδοκώντας πλούτη να σε δώσει η Ιθάκη.`
+          ],
+          [
+            `Η Ιθάκη σ’ έδωσε τ’ ωραίο ταξίδι.`,
+            `Χωρίς αυτήν δεν θάβγαινες στον δρόμο.`,
+            `Άλλα δεν έχει να σε δώσει πια.`
+          ],
+          [
+            `Κι αν πτωχική την βρεις, η Ιθάκη δεν σε γέλασε.`,
+            `Έτσι σοφός που έγινες, με τόση πείρα,`,
+            `ήδη θα το κατάλαβες η Ιθάκες τι σημαίνουν.`
+          ]
+        ],
+        themeQuestion: {
+          prompt: `Ποια θεωρείς ότι είναι η βασική ιδέα του ποιήματος;`,
+          options: [
+            {
+              id: `journey`,
+              label: `Το ταξίδι της ζωής και η προσωπική εξέλιξη`,
+              feedback: `Εύστοχη κατεύθυνση! Παρατήρησε όμως πως το ταξίδι δεν αναιρεί τον προορισμό: «Πάντα στον νου σου νάχεις την Ιθάκη. / Χωρίς αυτήν δεν θάβγαινες στον δρόμο». Πώς συνεργάζονται, κατά τη γνώμη σου, η αξία του δρόμου και η αναγκαιότητα του στόχου;`,
+              followUp: `Εντόπισε ποια «κέρδη» αποκομίζει ο ταξιδιώτης κατά τη διάρκεια της πορείας (αισθητικά, πνευματικά, υπαρξιακά).`
+            },
+            {
+              id: `nostalgia`,
+              label: `Η νοσταλγία για την πατρίδα`,
+              feedback: `Ενδιαφέρουσα αφετηρία, αν σκεφτούμε τον ομηρικό Οδυσσέα. Ωστόσο, δες την προτροπή του Καβάφη: «Αλλά μη βιάζεις το ταξίδι διόλου». Γιατί ο ποιητής εύχεται την καθυστέρηση της επιστροφής και προειδοποιεί «μη προσδοκώντας πλούτη να σε δώσει η Ιθάκη»;`,
+              followUp: `Σύγκρινε τη νοσταλγία του Ομήρου με τη στάση του καβαφικού ταξιδιώτη απέναντι στο νησί.`
+            },
+            {
+              id: `disappointment`,
+              label: `Η απογοήτευση από τη ζωή`,
+              feedback: `Ας το ελέγξουμε πάνω στο κείμενο! Ο στίχος «Κι αν πτωχική την βρεις, η Ιθάκη δεν σε γέλασε» θα μπορούσε να διαβαστεί ως προσγείωση, όμως προηγούνται τα «καλοκαιρινά πρωιά», η «χαρά» και η σοφία της πείρας. Σε ποιο σημείο βλέπεις πιθανή ματαίωση και πού υπερισχύει η πλήρωση;`,
+              followUp: `Τεκμηρίωσε αν το φινάλε («πτωχική») εκφράζει απογοήτευση ή απελευθέρωση από ψευδαισθήσεις.`
+            },
+            {
+              id: `other`,
+              label: `Άλλη ερμηνεία`,
+              feedback: `Πολύτιμη η προσωπική σου οπτική! Για παράδειγμα, μπορεί να διαβαστεί ως ύμνος στη γνώση και την ηδονή, ως ποίημα ποιητικής τέχνης ή ως διάλογος με την ιδέα των πολλαπλών «Ιθακών» στον πληθυντικό.`,
+              followUp: `Διατύπωσε καθαρά τη δική σου κεντρική θέση και στήριξέ την σε δύο συγκεκριμένους στίχους.`
+            }
+          ]
+        },
+        devices: [
+          {
+            id: `ith-1`,
+            category: `Σύμβολα`,
+            title: `Λαιστρυγόνες, Κύκλωπες & θυμωμένος Ποσειδώνας`,
+            verseRef: `Στ. 4–12`,
+            guidingQuestion: `Γιατί τα μυθικά τέρατα παύουν να είναι εξωτερικοί κίνδυνοι και γίνονται «εσωτερικά» πλάσματα; Τι συμβολίζουν στην ανθρώπινη ψυχολογία;`,
+            readings: [
+              `Κυρίαρχη ανάγνωση: Συμβολίζουν τους φόβους, τις εμμονές, τη μικροψυχία και τα εσωτερικά εμπόδια που γεννά ο ίδιος ο άνθρωπος.`,
+              `Εναλλακτική ανάγνωση: Αποτελούν κριτική στον φόβο της αστικής συμμόρφωσης· μόνο η «υψηλή σκέψη» και η «εκλεκτή συγκίνηση» προστατεύουν από την πνευματική αδράνεια.`
+            ]
+          },
+          {
+            id: `ith-2`,
+            category: `Εικόνες & Παρομοιώσεις`,
+            title: `Φοινικικά εμπορεία & Αιγυπτιακές πόλεις`,
+            verseRef: `Στ. 17–23`,
+            guidingQuestion: `Γιατί ο Καβάφης συνδυάζει υλικά/αισθησιακά αγαθά («μυρωδικά, κοράλλια») με την πνευματική μαθητεία («απ’ τους σπουδασμένους»);`,
+            readings: [
+              `Αισθητική – πνευματική σύνθεση: Ο καβαφικός βίος δεν διαχωρίζει την αισθησιακή απόλαυση από τη γνώση· και τα δύο συναποτελούν τον πλούτο της εμπειρίας.`,
+              `Πολιτισμικό υπόβαθρο: Παραπομπή στην ελληνιστική Μεσόγειο και την Αλεξάνδρεια ως σταυροδρόμι πολιτισμών.`
+            ]
+          },
+          {
+            id: `ith-3`,
+            category: `Σύμβολα`,
+            title: `Η Ιθάκη (και «η Ιθάκες» στον πληθυντικό)`,
+            verseRef: `Στ. 24–37`,
+            guidingQuestion: `Τι αλλάζει νοηματικά όταν στο τελευταίο στίχο η Ιθάκη εμφανίζεται στον πληθυντικό («η Ιθάκες τι σημαίνουν»);`,
+            readings: [
+              `Υπαρξιακή ερμηνεία: Κάθε ιδανικό, στόχος ή ουτοπία που κινητοποιεί τον άνθρωπο να βγει στον δρόμο, έστω κι αν το ίδιο το τέρμα αποδειχθεί «πτωχικό».`,
+              `Αυτοαναφορική ερμηνεία: Η ίδια η ποίηση ή η αναζήτηση νοήματος σε κάθε στάδιο της ζωής, όχι ένας μοναδικός τελικός προορισμός.`
+            ]
+          },
+          {
+            id: `ith-4`,
+            category: `Αντιθέσεις & Επαναλήψεις`,
+            title: `Επανάληψη «να εύχεσαι νάναι μακρύς ο δρόμος» & Αντίθεση «πλούσιος / πτωχική»`,
+            verseRef: `Στ. 2, 13, 29, 34`,
+            guidingQuestion: `Πώς η αντίθεση ανάμεσα στον ταξιδιώτη που φτάνει «πλούσιος» και στο νησί που μπορεί να βρεθεί «πτωχικό» φωτίζει το νόημα;`,
+            readings: [
+              `Ρητορική ανατροπή: Ο πλούτος μετατίθεται από το εξωτερικό έπαθλο στην εσωτερική μεταμόρφωση του υποκειμένου.`,
+              `Διδακτικός τόνος β’ προσώπου: Η επανάληψη της προσταγής/ευχής λειτουργεί σαν πατρική ή φιλοσοφική παραίνεση προς τον αναγνώστη.`
+            ]
+          }
+        ],
+        stanzaLabels: [`Στρ. Α΄ (Φόβοι)`, `Στρ. Β΄ (Εμπειρίες)`, `Στρ. Γ΄ (Χρόνος)`, `Στρ. Δ΄ (Αξία)`, `Στρ. Ε΄ (Σοφία)`],
+        baselineArc: [55, 85, 65, 60, 75],
+        emotionTags: [`Στοχαστικότητα`, `Αισιοδοξία`, `Περιέργεια`, `Γαλήνη`, `Καρτερία`, `Ελευθερία`, `Απομυθοποίηση`]
+      },
+
+      arnisi: {
+        id: `arnisi`,
+        poet: `Γιώργος Σεφέρης`,
+        poetCaps: `ΓΙΩΡΓΟΣ ΣΕΦΕΡΗΣ`,
+        title: `Άρνηση`,
+        meta: `Στροφή (1931) · Τρία τετράστιχα, 12 στίχοι`,
+        summary: `Ένα λυρικό αριστούργημα λακωνικής πυκνότητας για τη ματαίωση, το σβήσιμο της επιθυμίας και τη σιωπηλή αλλαγή πορείας.`,
+        stanzas: [
+          [
+            `Στο περιγιάλι το κρυφό`,
+            `κι άσπρο σαν περιστέρι`,
+            `διψάσαμε το μεσημέρι·`,
+            `μα το νερό γλυφό.`
+          ],
+          [
+            `Πάνω στην άμμο την ξανθή`,
+            `γράψαμε τ’ όνομά της·`,
+            `ωραία που φύσηξεν ο μπάτης`,
+            `και σβήστηκε η γραφή.`
+          ],
+          [
+            `Με τι καρδιά, με τι πνοή,`,
+            `τι πόθους και τι πάθος,`,
+            `πήραμε τη ζωή μας· λάθος!`,
+            `κι αλλάξαμε ζωή.`
+          ]
+        ],
+        themeQuestion: {
+          prompt: `Ποιο θεωρείς ότι είναι το κεντρικό θέμα της «Άρνησης»;`,
+          options: [
+            {
+              id: `frustration`,
+              label: `Η διάψευση των νεανικών ελπίδων και η αναθεώρηση της ζωής`,
+              feedback: `Πολύ κοντά στον πυρήνα του ποιήματος! Παρατήρησε όμως την ιδιότυπη αντίφαση: η «άμμος», το «μεσημέρι» και ο «μπάτης» είναι φωτεινά, σχεδόν ερωτικά στοιχεία. Γιατί το «λάθος» συμβαίνει μέσα σε τόσο φως;`,
+              followUp: `Εξέτασε πώς ο τίτλος «Άρνηση» φωτίζει το τελευταίο δίστιχο («λάθος! / κι αλλάξαμε ζωή»).`
+            },
+            {
+              id: `love_loss`,
+              label: `Μια ανεκπλήρωτη ερωτική ιστορία σε ελληνικό τοπίο`,
+              feedback: `Η παρουσία του γυναικείου ονόματος («γράψαμε τ’ όνομά της») στηρίζει αυτή την υπόθεση. Όμως η τελευταία στροφή περνά από το «όνομά της» στη «ζωή μας». Πώς μεταβαίνει το ποίημα από τον έρωτα σε ένα γενικότερο υπαρξιακό αδιέξοδο;`,
+              followUp: `Σύγκρινε την 2η στροφή (το ερωτικό ίχνος στην άμμο) με την 3η στροφή (η συλλογική ομολογία «πήραμε τη ζωή μας»).`
+            },
+            {
+              id: `renewal`,
+              label: `Η ανάγκη για μια ριζική στροφή και νέα αρχή («κι αλλάξαμε ζωή»)`,
+              feedback: `Εδώ αγγίζεις μια από τις πιο συζητημένες ερμηνευτικές διχογνωμίες της νεοελληνικής φιλολογίας! Η φράση «κι αλλάξαμε ζωή» δηλώνει παραίτηση και συμβιβασμό ή συνειδητή απόφαση αλλαγής;`,
+              followUp: `Αναζήτησε στον τόνο της 3ης στροφής αν το «λάθος!» εκφράζει πίκρα, λύτρωση ή ειρωνική παραδοχή.`
+            },
+            {
+              id: `other`,
+              label: `Άλλη ερμηνεία`,
+              feedback: `Μπορεί κανείς να διαβάσει το ποίημα και ως κριτική μιας ολόκληρης γενιάς (της γενιάς του ’30 ή των ξεριζωμένων μετά το 1922) ή ως σύγκρουση ανάμεσα στην επιθυμία και τη φθορά του χρόνου.`,
+              followUp: `Διατύπωσε τη δική σου υπόθεση συνδέοντάς την με ένα συγκεκριμένο σύμβολο του ποιήματος.`
+            }
+          ]
+        },
+        devices: [
+          {
+            id: `arn-1`,
+            category: `Εικόνες & Παρομοιώσεις`,
+            title: `«Στο περιγιάλι το κρυφό κι άσπρο σαν περιστέρι»`,
+            verseRef: `Στ. 1–4`,
+            guidingQuestion: `Τι προσδοκία καλλιεργεί η παρομοίωση «άσπρο σαν περιστέρι» και πώς τη διαψεύδει απότομα η λέξη «γλυφό»;`,
+            readings: [
+              `Αντίθεση καθαρότητας και πικρίας: Το λευκό περιγιάλι υπόσχεται λύτρωση από τη «δίψα» του μεσημεριού, μα το αλμυρό νερό εντείνει τη δίψα αντί να τη σβήσει.`,
+              `Ψυχολογική ανάγνωση: Η επιθυμία («διψάσαμε») προσκρούει στη σκληρή πραγματικότητα χωρίς να χάνεται η ομορφιά του τόπου.`
+            ]
+          },
+          {
+            id: `arn-2`,
+            category: `Σύμβολα`,
+            title: `Η γραφή στην άμμο και «ωραία που φύσηξεν ο μπάτης»`,
+            verseRef: `Στ. 5–8`,
+            guidingQuestion: `Γιατί ο αέρας που σβήνει το όνομα χαρακτηρίζεται με το επίρρημα «ωραία», ενώ συντελείται μια απώλεια;`,
+            readings: [
+              `Τραγική ειρωνεία: Ο «ωραίος» θαλασσινός άνεμος σβήνει αδιάφορα το ανθρώπινο ίχνος — η φύση μένει όμορφη την ώρα που διαγράφει τη μνήμη.`,
+              `Αποδοχή της φθοράς: Ίσως το σβήσιμο βιώνεται και ως γαλήνια απελευθέρωση από ένα μάταιο πάθος.`
+            ]
+          },
+          {
+            id: `arn-3`,
+            category: `Αντιθέσεις & Επαναλήψεις`,
+            title: `«Με τι καρδιά, με τι πνοή, τι πόθους και τι πάθος… λάθος!»`,
+            verseRef: `Στ. 9–12`,
+            guidingQuestion: `Πώς λειτουργεί η ομοιοκαταληξία «πάθος / λάθος» και η εσωτερική παύση με θαυμαστικό στον στίχο 11;`,
+            readings: [
+              `Μετρική και νοηματική τομή: Το «λάθος!» γκρεμίζει απότομα τη συσσώρευση πάθους των προηγούμενων στίχων.`,
+              `Διφορούμενη στίξη: Στη μελοποίηση αλλάζει η παύση (αν διαβαστεί «πήραμε τη ζωή μας λάθος»), ενώ στο τυπωμένο ποίημα το «λάθος!» είναι κοφτός θρήνος ή σαρκασμός.`
+            ]
+          }
+        ],
+        stanzaLabels: [`Στρ. Α΄ (Δίψα)`, `Στρ. Β΄ (Σβήσιμο)`, `Στρ. Γ΄ (Ανατροπή)`],
+        baselineArc: [62, 70, 92],
+        emotionTags: [`Πικρία`, `Νοσταλγία`, `Ματαίωση`, `Μελαγχολία`, `Πάθος`, `Αποδοχή`, `Τραγική ειρωνεία`]
+      },
+
+      axion: {
+        id: `axion`,
+        poet: `Οδυσσέας Ελύτης`,
+        poetCaps: `ΟΔΥΣΣΕΑΣ ΕΛΥΤΗΣ`,
+        title: `Της δικαιοσύνης ήλιε νοητέ`,
+        meta: `Το Άξιον Εστί (1959, απόσπασμα) · Ηρωικός – λυρικός ύμνος`,
+        summary: `Επίκληση στη δικαιοσύνη και στον ελληνικό χώρο, όπου το φυσικό φως μεταμορφώνεται σε ηθική και ιστορική συνείδηση.`,
+        stanzas: [
+          [
+            `Της δικαιοσύνης ήλιε νοητέ`,
+            `και μυρσίνη συ δοξαστική`,
+            `μη παρακαλώ σας μη`,
+            `λησμονάτε τη χώρα μου!`
+          ],
+          [
+            `Αετόμορφα ’χει τα ψηλά βουνά`,
+            `στα ηφαίστεια κλήματα σειρά`,
+            `και τα σπίτια πιο λευκά`,
+            `στου γλαυκού το γειτόνεμα!`
+          ],
+          [
+            `Τα πικρά μου χέρια με τον κεραυνό`,
+            `τα γυρίζω πίσω απ’ τον καιρό`,
+            `τους παλιούς μου φίλους καλώ`,
+            `με φοβέρα και μ’ αίμα!`
+          ]
+        ],
+        themeQuestion: {
+          prompt: `Ποιο θεωρείς ότι είναι το βασικό θέμα αυτού του αποσπάσματος από το «Άξιον Εστί»;`,
+          options: [
+            {
+              id: `justice_homeland`,
+              label: `Η σύνδεση της ηθικής δικαιοσύνης με την ιστορική μοίρα της πατρίδας`,
+              feedback: `Καίρια επισήμανση! Δες πώς ο «ήλιος» δεν είναι απλώς φυσικό άστρο, αλλά «νοητός» ήλιος της δικαιοσύνης. Πώς μεταφράζει ο Ελύτης το ελληνικό τοπίο (βουνά, κλήματα, λευκά σπίτια) σε ηθική αξία;`,
+              followUp: `Εξήγησε τη σχέση ανάμεσα στην 1η στροφή (παράκληση) και την 3η στροφή (αγωνιστική επίκληση).`
+            },
+            {
+              id: `nature_praise`,
+              label: `Ο εξυμνητικός έπαινος της ομορφιάς του ελληνικού τοπίου`,
+              feedback: `Η 2η στροφή πράγματι δοξάζει τα βουνά, τα ηφαιστειακά αμπέλια και το λευκό πλάι στο γλαυκό. Γιατί όμως στην 3η στροφή μπαίνουν τα «πικρά χέρια», ο «κεραυνός» και το «αίμα»;`,
+              followUp: `Αναλογίσου γιατί η ομορφιά του τοπίου δεν αρκεί από μόνη της χωρίς την ιστορική μνήμη.`
+            },
+            {
+              id: `memory_struggle`,
+              label: `Η επίκληση στη συλλογική μνήμη και τους αγώνες του παρελθόντος`,
+              feedback: `Πολύ δυνατή ανάγνωση! Ο ποιητής στρέφει τα χέρια του «πίσω απ’ τον καιρό» για να καλέσει τους παλιούς φίλους. Ποιος είναι ο ρόλος της μνήμης απέναντι στον κίνδυνο της λήθης («μη λησμονάτε»);`,
+              followUp: `Σύνδεσε το «μη λησμονάτε» με την πράξη της επιστροφής στον ιστορικό χρόνο στην 3η στροφή.`
+            },
+            {
+              id: `other`,
+              label: `Άλλη ερμηνεία`,
+              feedback: `Εξαιρετικά — μπορείς να το δεις και ως σύγχρονη λειτουργική προσευχή (ακολουθώντας τη βυζαντινή υμνογραφία) όπου η φύση και η ιστορία συνεκκλησιάζονται.`,
+              followUp: `Τεκμηρίωσε τη δική σου ερμηνεία αναφέροντας ποιους στίχους θεωρείς καθοριστικούς.`
+            }
+          ]
+        },
+        devices: [
+          {
+            id: `el-1`,
+            category: `Μεταφορές`,
+            title: `«Της δικαιοσύνης ήλιε νοητέ»`,
+            verseRef: `Στ. 1`,
+            guidingQuestion: `Τι σημαίνει ο χαρακτηρισμός «νοητός» δίπλα στον «ήλιο» και γιατί ζευγαρώνει με τη «μυρσίνη» (φυτό της δόξας και της ελευθερίας);`,
+            readings: [
+              `Ηλιακή μεταφυσική του Ελύτη: Το φως δεν φωτίζει μόνο τα μάτια, αλλά αποτελεί πνευματικό και ηθικό κριτήριο που αποκαλύπτει την αλήθεια.`,
+              `Κλασική και εκκλησιαστική απήχηση: Συνομιλεί τόσο με τον πλατωνικό ήλιο του Αγαθού όσο και με τον «Ήλιο της Δικαιοσύνης» της υμνογραφίας.`
+            ]
+          },
+          {
+            id: `el-2`,
+            category: `Εικόνες & Παρομοιώσεις`,
+            title: `«Αετόμορφα ’χει τα ψηλά βουνά / τα σπίτια πιο λευκά στου γλαυκού το γειτόνεμα»`,
+            verseRef: `Στ. 5–8`,
+            guidingQuestion: `Πώς η ζωγραφική αντίθεση λευκού και γλαυκού, μαζί με την εικόνα των «ηφαιστείων» και των αετόμορφων βουνών, συνθέτει τον χαρακτήρα της χώρας;`,
+            readings: [
+              `Αρμονία σκληρότητας και καθαρότητας: Ηφαίστεια και αετοί (δύναμη, περηφάνια) συνυπάρχουν με τα ήμερα «κλήματα» και τη λιτή λευκότητα των σπιτιών.`,
+              `Κυκλαδίτικη – ηπειρωτική γεωγραφία: Συνένωση ορεινής Ελλάδας και Αιγαίου σε ένα ενιαίο σύμβολο.`
+            ]
+          },
+          {
+            id: `el-3`,
+            category: `Σύμβολα`,
+            title: `«Τα πικρά μου χέρια με τον κεραυνό… με φοβέρα και μ’ αίμα!»`,
+            verseRef: `Στ. 9–12`,
+            guidingQuestion: `Γιατί ο τόνος αλλάζει από την ικεσία («παρακαλώ σας μη») στην αδυσώπητη κλήση με «κεραυνό» και «φοβέρα»;`,
+            readings: [
+              `Ηθική εγρήγορση: Η αγάπη για την ελευθερία και τη δικαιοσύνη απαιτεί αγωνιστική ευθύνη και συλλογική θυσία, όχι παθητική ικεσία.`,
+              `Δραματική κλιμάκωση: Η ποίηση μετατρέπεται σε προφητικό κάλεσμα προς τις γενιές που αγωνίστηκαν.`
+            ]
+          }
+        ],
+        stanzaLabels: [`Στρ. Α΄ (Επίκληση)`, `Στρ. Β΄ (Φως & Χώρος)`, `Στρ. Γ΄ (Κάλεσμα)`],
+        baselineArc: [72, 65, 95],
+        emotionTags: [`Δέος`, `Υπερηφάνεια`, `Αγωνία`, `Πίστη`, `Ανυποταξία`, `Νοσταλγία`, `Ιερότητα`]
+      }
+    };
+
+    /* =====================================================================
+       2. DEFAULT PERSISTENT STATE
+       ===================================================================== */
+    function createInitialState() {
+      return {
+        currentStep: 1,
+        selectedPoemId: `ithaki`,
+        customPoem: {
+          title: ``,
+          poet: ``,
+          rawText: ``
+        },
+        selectedVerseIndex: null,
+        verseAnnotations: {}, // key: poemId -> [{ verseIdx, verseText, trope, note }]
+        step2: {
+          selectedOptionId: ``,
+          followUpAnswer: ``,
+          centralMessage: ``,
+          citedVerse: ``
+        },
+        step3: {
+          activeCategory: `Όλα`,
+          revealedReadings: {}, // deviceId -> true
+          deviceReflections: {} // deviceId -> text
+        },
+        step4: {
+          selectedEmotions: [],
+          userArcByPoem: {}, // poemId -> [numbers]
+          atmosphereNotes: ``
+        },
+        step5: {
+          messages: {}, // poemId -> [{ role: 'user'|'ai', text, citation, altPerspective, counterQuestion, stance }]
+          draftQuestion: ``
+        },
+        step6: {
+          synthesisText: ``,
+          rubricChecks: {
+            thesis: false,
+            verses: false,
+            devices: false,
+            emotion: false,
+            critical: false
+          }
+        }
+      };
+    }
+
+    let appState = createInitialState();
+
+    /* =====================================================================
+       3. ACTIVE POEM RESOLVER (CURATED OR CUSTOM)
+       ===================================================================== */
+    function getActivePoem() {
+      if (appState.selectedPoemId === `custom`) {
+        const raw = (appState.customPoem.rawText || ``).trim();
+        const title = (appState.customPoem.title || ``).trim() || `Ελεύθερο Ποίημα Χρήστη`;
+        const poet = (appState.customPoem.poet || ``).trim() || `Προσωπική Επιλογή`;
+        const stanzaBlocks = raw
+          ? raw.split(/\n\s*\n/).map(function (blk) {
+              return blk.split(`\n`).map(function (l) { return l.trim(); }).filter(Boolean);
+            }).filter(function (s) { return s.length > 0; })
+          : [[`Εισάγετε τους στίχους του ποιήματός σας στο Βήμα 1 για να ξεκινήσει η διαδραστική ανάλυση.`]];
+
+        const stanzaLabels = stanzaBlocks.map(function (_, idx) {
+          return `Στρ. ` + (idx + 1);
+        });
+
+        const totalLines = stanzaBlocks.reduce(function (acc, s) { return acc + s.length; }, 0);
+        const baselineArc = stanzaBlocks.map(function (_, idx) {
+          return Math.min(90, 50 + idx * 12);
+        });
+
+        return {
+          id: `custom`,
+          poet: poet,
+          poetCaps: poet,
+          title: title,
+          meta: `Προσαρμοσμένο κείμενο · ` + stanzaBlocks.length + ` στροφές, ` + totalLines + ` στίχοι`,
+          summary: `Προσωπικό λογοτεχνικό κείμενο προς καθοδηγούμενη ανάλυση.`,
+          stanzas: stanzaBlocks,
+          themeQuestion: {
+            prompt: `Ποια θεωρείς ότι είναι η κεντρική ιδέα ή ο προβληματισμός αυτού του ποιήματος;`,
+            options: [
+              {
+                id: `existential`,
+                label: `Υπαρξιακή αναζήτηση, χρόνος ή προσωπική πορεία`,
+                feedback: `Εξαιρετική αρχική υπόθεση! Ποιοι στίχοι φανερώνουν αυτή την υπαρξιακή διάσταση και πώς διακρίνεται από μια απλή περιγραφή;`,
+                followUp: `Εντόπισε μια λέξη-κλειδί ή αντίθεση που συμπυκνώνει τον προβληματισμό του ποιήματος.`
+              },
+              {
+                id: `emotional`,
+                label: `Ερωτικό, συναισθηματικό ή βιωματικό θέμα`,
+                feedback: `Πρόσεξε τη σχέση ανάμεσα στο ποιητικό υποκείμενο («εγώ») και τον παραλήπτη («εσύ» ή «εμείς»). Πώς εξωτερικεύεται το συναίσθημα — άμεσα ή μέσω εικόνων της φύσης και συμβόλων;`,
+                followUp: `Παράθεσε τον στίχο όπου κορυφώνεται η συναισθηματική ένταση.`
+              },
+              {
+                id: `social`,
+                label: `Κοινωνική, ιστορική ή αξιακή κριτική`,
+                feedback: `Ενδιαφέρουσα οπτική! Εξέτασε αν το ποίημα απευθύνεται σε μια συλλογικότητα ή αντιπαραθέτει ένα ιδανικό απέναντι σε μια σκληρή πραγματικότητα.`,
+                followUp: `Επισήμανε τα ρήματα ή τα σύμβολα που δηλώνουν σύγκρουση ή αντίσταση.`
+              },
+              {
+                id: `other`,
+                label: `Άλλη ερμηνεία`,
+                feedback: `Πολύ ωραία — στη φιλολογία κάθε τεκμηριωμένη υπόθεση έχει αξία. Φρόντισε να στηρίξεις την πρότασή σου σε συγκεκριμένους στίχους.`,
+                followUp: `Σύνδεσε τον τίτλο του ποιήματος με τη δική σου κεντρική θέση.`
+              }
+            ]
+          },
+          devices: [
+            {
+              id: `cust-1`,
+              category: `Μεταφορές`,
+              title: `Μεταφορική γλώσσα & λεκτικές εικόνες`,
+              verseRef: `Όλο το ποίημα`,
+              guidingQuestion: `Ποιες λέξεις χρησιμοποιούνται με μη κυριολεκτική σημασία (μεταφορές ή παρομοιώσεις) και τι νέο νόημα γεννούν;`,
+              readings: [
+                `Οδηγός ανάγνωσης: Εντόπισε τους συνδυασμούς ουσιαστικών και επιθέτων που ξαφνιάζουν τη λογική (π.χ. αφηρημένες έννοιες με υλικές ιδιότητες).`,
+                `Κριτικό ερώτημα: Τι θα χανόταν αν ο ποιητής διατύπωνε το ίδιο νόημα κυριολεκτικά;`
+              ]
+            },
+            {
+              id: `cust-2`,
+              category: `Σύμβολα`,
+              title: `Κεντρικά σύμβολα & μοτίβα`,
+              verseRef: `Λέξεις-κλειδιά`,
+              guidingQuestion: `Υπάρχει κάποιο αντικείμενο, τόπος ή στοιχείο της φύσης που επανέρχεται και αποκτά βαθύτερο συμβολικό βάρος;`,
+              readings: [
+                `Οδηγός ανάγνωσης: Ένα σύμβολο δεν ταυτίζεται με μία μόνο έννοια· κρατά ανοιχτές πολλαπλές ερμηνευτικές αποχρώσεις.`,
+                `Εναλλακτική ματιά: Εξέτασε πώς αλλάζει η σημασία του ίδιου συμβόλου από την αρχή έως το τέλος του ποιήματος.`
+              ]
+            },
+            {
+              id: `cust-3`,
+              category: `Αντιθέσεις & Επαναλήψεις`,
+              title: `Αντιθέσεις, επαναλήψεις & ρυθμός`,
+              verseRef: `Δομή στίχων`,
+              guidingQuestion: `Πού παρατηρείς έντονες αντιθέσεις (φως/σκοτάδι, παρελθόν/παρόν) ή επαναλήψεις που δίνουν έμφαση;`,
+              readings: [
+                `Οδηγός ανάγνωσης: Οι επαναλήψεις στίχων ή ήχων συχνά υπογραμμίζουν μια εμμονή ή συναισθηματική κορύφωση.`,
+                `Στίξη & παύσεις: Παρατήρησε τα θαυμαστικά, τις παύλες ή τα διασκελίσματα.`
+              ]
+            }
+          ],
+          stanzaLabels: stanzaLabels,
+          baselineArc: baselineArc,
+          emotionTags: [`Στοχαστικότητα`, `Νοσταλγία`, `Αγωνία`, `Ελπίδα`, `Πικρία`, `Δέος`, `Τρυφερότητα`, `Ανυποταξία`]
+        };
+      }
+      return POEMS[appState.selectedPoemId] || POEMS.ithaki;
+    }
+
+    function getFlattenedVerses(poem) {
+      const list = [];
+      let counter = 1;
+      poem.stanzas.forEach(function (stanza, sIdx) {
+        stanza.forEach(function (line) {
+          list.push({ num: counter, stanzaIdx: sIdx, text: line });
+          counter += 1;
+        });
+      });
+      return list;
+    }
+
+    /* =====================================================================
+       4. PERSISTENCE HELPERS (notebookAppApi)
+       ===================================================================== */
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        /* Safe fallback if running outside host container */
+      }
+    }
+
+    function flashFeedback(msg, isWarning) {
+      const el = document.getElementById(`global-feedback`);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle(`is-warning`, Boolean(isWarning));
+      setTimeout(function () {
+        if (el.textContent === msg) el.textContent = ``;
+      }, 3600);
+    }
+
+    /* =====================================================================
+       5. PROGRESS COMPUTATION & STEP COMPLETION
+       ===================================================================== */
+    function computeStepCompletion() {
+      const poem = getActivePoem();
+      const pid = poem.id;
+      const annotations = appState.verseAnnotations[pid] || [];
+      const reflections = Object.keys(appState.step3.deviceReflections).filter(function (k) {
+        return k.indexOf(pid === `ithaki` ? `ith` : pid === `arnisi` ? `arn` : pid === `axion` ? `el` : `cust`) === 0 &&
+          (appState.step3.deviceReflections[k] || ``).trim().length > 3;
+      });
+      const dialogueList = appState.step5.messages[pid] || [];
+
+      const s1 = appState.selectedPoemId !== `custom` || (appState.customPoem.rawText || ``).trim().length > 10;
+      const s2 = Boolean(appState.step2.selectedOptionId) && (appState.step2.centralMessage || ``).trim().length > 3;
+      const s3 = annotations.length > 0 || reflections.length > 0;
+      const s4 = (appState.step4.selectedEmotions || []).length > 0 || (appState.step4.atmosphereNotes || ``).trim().length > 3;
+      const s5 = dialogueList.length > 0;
+      const s6 = (appState.step6.synthesisText || ``).trim().length > 20;
+
+      const flags = [s1, s2, s3, s4, s5, s6];
+      const count = flags.filter(Boolean).length;
+      return { flags: flags, count: count };
+    }
+
+    function updateStatusAndNav() {
+      const poem = getActivePoem();
+      const titleEl = document.getElementById(`status-poem-title`);
+      if (titleEl) titleEl.textContent = poem.title + ` — ` + poem.poet;
+
+      const comp = computeStepCompletion();
+      const progEl = document.getElementById(`status-progress-label`);
+      if (progEl) progEl.textContent = `Πρόοδος: ` + comp.count + `/6 ενότητες`;
+
+      const navBtns = document.querySelectorAll(`.step-btn`);
+      navBtns.forEach(function (btn) {
+        const s = Number(btn.getAttribute(`data-step`));
+        btn.classList.toggle(`is-active`, s === appState.currentStep);
+        btn.classList.toggle(`is-done`, Boolean(comp.flags[s - 1]));
+      });
+    }
+
+    /* =====================================================================
+       6. LEFT COLUMN: POEM FOLIO RENDERING & VERSE TAGGING
+       ===================================================================== */
+    function renderPoemFolio() {
+      const poem = getActivePoem();
+      const poetEl = document.getElementById(`folio-poet`);
+      const titleEl = document.getElementById(`folio-title`);
+      const metaEl = document.getElementById(`folio-meta`);
+      const stanzasEl = document.getElementById(`poem-stanzas`);
+      const inspectorEl = document.getElementById(`verse-inspector`);
+      const evCountEl = document.getElementById(`evidence-count`);
+      const evListEl = document.getElementById(`evidence-list`);
+
+      if (poetEl) poetEl.textContent = poem.poetCaps;
+      if (titleEl) titleEl.textContent = poem.title;
+      if (metaEl) metaEl.textContent = poem.meta;
+
+      const annotations = appState.verseAnnotations[poem.id] || [];
+      const annoMap = {};
+      annotations.forEach(function (a) {
+        annoMap[a.verseIdx] = a;
+      });
+
+      if (stanzasEl) {
+        stanzasEl.innerHTML = ``;
+        let verseCounter = 1;
+        poem.stanzas.forEach(function (stanza, sIdx) {
+          const block = document.createElement(`div`);
+          block.className = `stanza-block`;
+
+          const label = document.createElement(`div`);
+          label.className = `stanza-label`;
+          label.textContent = poem.stanzaLabels[sIdx] || (`Στροφή ` + (sIdx + 1));
+          block.appendChild(label);
+
+          stanza.forEach(function (lineText) {
+            const idx = verseCounter;
+            const row = document.createElement(`div`);
+            row.className = `verse-row`;
+            if (appState.selectedVerseIndex === idx) row.classList.add(`is-selected`);
+            if (annoMap[idx]) row.classList.add(`has-note`);
+            row.setAttribute(`role`, `button`);
+            row.setAttribute(`tabindex`, `0`);
+            row.setAttribute(`aria-label`, `Στίχος ` + idx + `: ` + lineText);
+            row.onclick = function () { selectVerse(idx); };
+            row.onkeydown = function (ev) {
+              if (ev.key === `Enter` || ev.key === ` `) {
+                ev.preventDefault();
+                selectVerse(idx);
+              }
+            };
+
+            const numSpan = document.createElement(`span`);
+            numSpan.className = `verse-num`;
+            numSpan.textContent = String(idx);
+
+            const txtSpan = document.createElement(`span`);
+            txtSpan.className = `verse-text`;
+            txtSpan.textContent = lineText;
+
+            row.appendChild(numSpan);
+            row.appendChild(txtSpan);
+
+            if (annoMap[idx]) {
+              const pill = document.createElement(`span`);
+              pill.className = `verse-tag-pill`;
+              pill.textContent = annoMap[idx].trope;
+              row.appendChild(pill);
+            }
+
+            block.appendChild(row);
+            verseCounter += 1;
+          });
+
+          stanzasEl.appendChild(block);
+        });
+      }
+
+      // Inspector
+      const verses = getFlattenedVerses(poem);
+      const activeVerse = verses.find(function (v) { return v.num === appState.selectedVerseIndex; });
+      if (inspectorEl) {
+        if (activeVerse) {
+          inspectorEl.hidden = false;
+          const refEl = document.getElementById(`inspector-verse-ref`);
+          const txtEl = document.getElementById(`inspector-verse-text`);
+          const selectEl = document.getElementById(`inspector-trope-select`);
+          const noteEl = document.getElementById(`inspector-note-input`);
+          if (refEl) refEl.textContent = `Επιλεγμένος στίχος ` + activeVerse.num;
+          if (txtEl) txtEl.textContent = `«` + activeVerse.text + `»`;
+          const existing = annoMap[activeVerse.num];
+          if (selectEl) selectEl.value = existing ? existing.trope : `Σύμβολο`;
+          if (noteEl) noteEl.value = existing ? existing.note : ``;
+        } else {
+          inspectorEl.hidden = true;
+        }
+      }
+
+      // Evidence List
+      if (evCountEl) evCountEl.textContent = String(annotations.length);
+      if (evListEl) {
+        evListEl.innerHTML = ``;
+        if (annotations.length === 0) {
+          const emptyLi = document.createElement(`li`);
+          emptyLi.className = `evidence-item`;
+          emptyLi.textContent = `Δεν έχετε επισημάνει ακόμη στίχους. Κάντε κλικ σε έναν στίχο παραπάνω για να προσθέσετε τεκμηρίωση.`;
+          evListEl.appendChild(emptyLi);
+        } else {
+          annotations.forEach(function (a) {
+            const li = document.createElement(`li`);
+            li.className = `evidence-item`;
+            const strong = document.createElement(`strong`);
+            strong.textContent = `Στ. ` + a.verseIdx + ` (` + a.trope + `): `;
+            const span = document.createElement(`span`);
+            span.textContent = `«` + a.verseText + `»` + (a.note ? ` — ` + a.note : ``);
+            li.appendChild(strong);
+            li.appendChild(span);
+            evListEl.appendChild(li);
+          });
+        }
+      }
+    }
+
+    function selectVerse(verseIdx) {
+      appState.selectedVerseIndex = appState.selectedVerseIndex === verseIdx ? null : verseIdx;
+      renderPoemFolio();
+      persistState();
+    }
+
+    function saveVerseAnnotation() {
+      const poem = getActivePoem();
+      const verses = getFlattenedVerses(poem);
+      const activeVerse = verses.find(function (v) { return v.num === appState.selectedVerseIndex; });
+      if (!activeVerse) return;
+
+      const selectEl = document.getElementById(`inspector-trope-select`);
+      const noteEl = document.getElementById(`inspector-note-input`);
+      const trope = selectEl ? selectEl.value : `Σύμβολο`;
+      const note = noteEl ? noteEl.value.trim() : ``;
+
+      if (!appState.verseAnnotations[poem.id]) appState.verseAnnotations[poem.id] = [];
+      const arr = appState.verseAnnotations[poem.id];
+      const existingIdx = arr.findIndex(function (a) { return a.verseIdx === activeVerse.num; });
+      const entry = {
+        verseIdx: activeVerse.num,
+        verseText: activeVerse.text,
+        trope: trope,
+        note: note
+      };
+      if (existingIdx >= 0) {
+        arr[existingIdx] = entry;
+      } else {
+        arr.push(entry);
+        arr.sort(function (a, b) { return a.verseIdx - b.verseIdx; });
+      }
+      flashFeedback(`Αποθηκεύτηκε τεκμήριο για τον στίχο ` + activeVerse.num + `.`, false);
+      renderPoemFolio();
+      updateStatusAndNav();
+      persistState();
+    }
+
+    function citeSelectedVerseIntoStep() {
+      const poem = getActivePoem();
+      const verses = getFlattenedVerses(poem);
+      const activeVerse = verses.find(function (v) { return v.num === appState.selectedVerseIndex; });
+      if (!activeVerse) return;
+      const quoteStr = `«` + activeVerse.text + `» (στ. ` + activeVerse.num + `)`;
+
+      if (appState.currentStep === 2) {
+        appState.step2.citedVerse = quoteStr;
+        renderWorkspace();
+      } else if (appState.currentStep === 4) {
+        appState.step4.atmosphereNotes = (appState.step4.atmosphereNotes ? appState.step4.atmosphereNotes + `\n` : ``) + `Τεκμήριο: ` + quoteStr;
+        renderWorkspace();
+      } else if (appState.currentStep === 5) {
+        appState.step5.draftQuestion = `Ποιος ο ρόλος του στίχου ` + quoteStr + `;`;
+        renderWorkspace();
+      } else if (appState.currentStep === 6) {
+        appState.step6.synthesisText = (appState.step6.synthesisText ? appState.step6.synthesisText + `\n` : ``) + quoteStr;
+        renderWorkspace();
+      } else {
+        goToStep(2);
+        appState.step2.citedVerse = quoteStr;
+        renderWorkspace();
+      }
+      flashFeedback(`Παρατέθηκε ο στίχος ` + activeVerse.num + ` στο ενεργό βήμα.`, false);
+      persistState();
+    }
+
+    /* =====================================================================
+       7. RIGHT COLUMN: 6-STEP LAB RENDERERS
+       ===================================================================== */
+    function goToStep(stepNumber) {
+      appState.currentStep = stepNumber;
+      renderWorkspace();
+      updateStatusAndNav();
+      persistState();
+    }
+
+    function renderWorkspace() {
+      const panel = document.getElementById(`workspace-panel`);
+      if (!panel) return;
+      panel.innerHTML = ``;
+
+      const wrapper = document.createElement(`div`);
+      wrapper.className = `step-panel-enter`;
+      wrapper.style.display = `flex`;
+      wrapper.style.flexDirection = `column`;
+      wrapper.style.gap = `var(--space-lg)`;
+
+      if (appState.currentStep === 1) renderStep1(wrapper);
+      else if (appState.currentStep === 2) renderStep2(wrapper);
+      else if (appState.currentStep === 3) renderStep3(wrapper);
+      else if (appState.currentStep === 4) renderStep4(wrapper);
+      else if (appState.currentStep === 5) renderStep5(wrapper);
+      else renderStep6(wrapper);
+
+      panel.appendChild(wrapper);
+    }
+
+    /* --- STEP 1: Επιλογή ποιήματος --- */
+    function renderStep1(container) {
+      container.innerHTML = `
+        <div class="step-header">
+          <p class="kicker">ΕΝΟΤΗΤΑ 1 ΑΠΟ 6</p>
+          <h2 class="step-heading">Επιλογή ποιήματος προς μελέτη</h2>
+          <p class="step-lead">
+            Επίλεξε ένα από τα ενδεικτικά έργα της νεοελληνικής ποίησης (Καβάφης, Σεφέρης, Ελύτης)
+            ή εισήγαγε το δικό σου ποιητικό κείμενο για να ενεργοποιηθεί το εργαστήριο.
+          </p>
+        </div>
+        <div class="poem-cards-grid" id="step1-poem-cards"></div>
+        <div id="custom-poem-box" hidden style="padding: var(--space-md); background-color: var(--surface-container-low); border-block: var(--gilt-rule); display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="input-row">
+            <div class="field-group">
+              <label class="field-label" for="custom-poem-title">Τίτλος ποιήματος</label>
+              <input type="text" class="input-line" id="custom-poem-title" placeholder="Π.χ. Η σονάτα του σεληνόφωτος">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="custom-poem-poet">Ποιητής / Ποιήτρια</label>
+              <input type="text" class="input-line" id="custom-poem-poet" placeholder="Π.χ. Γιάννης Ρίτσος">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="custom-poem-text">Κείμενο ποιήματος (χωρίστε τις στροφές με κενή γραμμή)</label>
+            <textarea class="textarea-box" id="custom-poem-text" rows="6" placeholder="Επικολλήστε ή γράψτε τους στίχους εδώ…"></textarea>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="applyCustomPoem()">Φόρτωση κειμένου στο εργαστήριο</button>
+          </div>
+        </div>
+        <div class="step-footer">
+          <span class="field-help">Ενεργό κείμενο: <strong id="step1-active-summary"></strong></span>
+          <button type="button" class="btn btn-primary" onclick="goToStep(2)">Συνέχεια στο Βήμα 2: Ανακάλυψη θέματος →</button>
+        </div>
+      `;
+
+      const grid = container.querySelector(`#step1-poem-cards`);
+      const list = [POEMS.ithaki, POEMS.arnisi, POEMS.axion, {
+        id: `custom`,
+        poetCaps: `ΕΛΕΥΘΕΡΗ ΕΠΙΛΟΓΗ`,
+        title: `Δικό σας ποίημα`,
+        summary: `Εισάγετε οποιοδήποτε νεοελληνικό ποίημα για καθοδηγούμενη ανάλυση στίχο προς στίχο.`
+      }];
+
+      if (grid) {
+        list.forEach(function (item) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `poem-card` + (appState.selectedPoemId === item.id ? ` is-selected` : ``);
+          btn.onclick = function () { selectPoem(item.id); };
+
+          const p1 = document.createElement(`span`);
+          p1.className = `poem-card-poet`;
+          p1.textContent = item.poetCaps;
+
+          const h3 = document.createElement(`h3`);
+          h3.className = `poem-card-title`;
+          h3.textContent = item.title;
+
+          const p2 = document.createElement(`p`);
+          p2.className = `poem-card-desc`;
+          p2.textContent = item.summary;
+
+          btn.appendChild(p1);
+          btn.appendChild(h3);
+          btn.appendChild(p2);
+          grid.appendChild(btn);
+        });
+      }
+
+      const customBox = container.querySelector(`#custom-poem-box`);
+      if (customBox) {
+        customBox.hidden = appState.selectedPoemId !== `custom`;
+        customBox.style.display = appState.selectedPoemId === `custom` ? `flex` : `none`;
+      }
+      const cTitle = container.querySelector(`#custom-poem-title`);
+      const cPoet = container.querySelector(`#custom-poem-poet`);
+      const cText = container.querySelector(`#custom-poem-text`);
+      if (cTitle) cTitle.value = appState.customPoem.title || ``;
+      if (cPoet) cPoet.value = appState.customPoem.poet || ``;
+      if (cText) cText.value = appState.customPoem.rawText || ``;
+
+      const activeSum = container.querySelector(`#step1-active-summary`);
+      const active = getActivePoem();
+      if (activeSum) activeSum.textContent = active.title + ` (` + active.poet + `)`;
+    }
+
+    function selectPoem(poemId) {
+      if (appState.selectedPoemId !== poemId) {
+        appState.selectedPoemId = poemId;
+        appState.selectedVerseIndex = null;
+        // Reset step 2 option when switching poem so student reflects freshly
+        appState.step2.selectedOptionId = ``;
+        appState.step2.citedVerse = ``;
+        appState.step4.selectedEmotions = [];
+      }
+      renderPoemFolio();
+      renderWorkspace();
+      updateStatusAndNav();
+      persistState();
+    }
+
+    function applyCustomPoem() {
+      const tEl = document.getElementById(`custom-poem-title`);
+      const pEl = document.getElementById(`custom-poem-poet`);
+      const txtEl = document.getElementById(`custom-poem-text`);
+      const raw = txtEl ? txtEl.value.trim() : ``;
+      if (raw.length < 10) {
+        flashFeedback(`Εισάγετε τουλάχιστον 2 στίχους στο πεδίο κειμένου.`, true);
+        return;
+      }
+      appState.customPoem = {
+        title: tEl ? tEl.value.trim() : ``,
+        poet: pEl ? pEl.value.trim() : ``,
+        rawText: raw
+      };
+      appState.selectedPoemId = `custom`;
+      appState.selectedVerseIndex = null;
+      flashFeedback(`Το ποίημά σας φορτώθηκε στο εργαστήριο.`, false);
+      renderPoemFolio();
+      renderWorkspace();
+      updateStatusAndNav();
+      persistState();
+    }
+
+    /* --- STEP 2: Ανακάλυψη του θέματος --- */
+    function renderStep2(container) {
+      const poem = getActivePoem();
+      const tq = poem.themeQuestion;
+      const chosenOpt = tq.options.find(function (o) { return o.id === appState.step2.selectedOptionId; });
+
+      container.innerHTML = `
+        <div class="step-header">
+          <p class="kicker">ΕΝΟΤΗΤΑ 2 ΑΠΟ 6</p>
+          <h2 class="step-heading">Ανακάλυψη του θέματος</h2>
+          <p class="step-lead">
+            Διατύπωσε την αρχική σου υπόθεση για το κεντρικό θέμα του ποιήματος «${poem.title}».
+            Η εφαρμογή δεν δίνει έτοιμη απάντηση, αλλά θέτει διευκρινιστικά ερωτήματα ανάλογα με την επιλογή σου.
+          </p>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">${tq.prompt}</span>
+          <div class="option-list" id="step2-options"></div>
+        </div>
+
+        <div class="socratic-box" id="step2-ai-feedback" ${chosenOpt ? `` : `hidden`}>
+          <p class="socratic-label">ΚΑΘΟΔΗΓΗΣΗ ΤΕΧΝΗΤΗΣ ΝΟΗΜΟΣΥΝΗΣ</p>
+          <p style="margin: 0 0 var(--space-sm) 0;" id="step2-feedback-body"></p>
+          <p style="margin: 0; font-style: italic; color: var(--secondary);" id="step2-followup-prompt"></p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="step2-followup-input">Απάντηση στο εμβαθυντικό ερώτημα</label>
+          <textarea class="textarea-box" id="step2-followup-input" placeholder="Τεκμηρίωσε τη θέση σου αναφέροντας ιδέες ή προβλήματα που αναδεικνύει το ποίημα…" oninput="updateStep2Field('followUpAnswer', this.value)"></textarea>
+        </div>
+
+        <div class="input-row">
+          <div class="field-group">
+            <label class="field-label" for="step2-central-msg">Κεντρικό μήνυμα (με δικά σου λόγια)</label>
+            <input type="text" class="input-line" id="step2-central-msg" placeholder="Π.χ. Η αξία έγκειται στην ωρίμανση της διαδρομής…" oninput="updateStep2Field('centralMessage', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="step2-cited-verse">Στίχος τεκμηρίωσης (επίλεξε από αριστερά ή γράψε)</label>
+            <input type="text" class="input-line" id="step2-cited-verse" placeholder="Π.χ. «Πλούσιος με όσα κέρδισες στον δρόμο» (στ. 29)" oninput="updateStep2Field('citedVerse', this.value)">
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-quiet" onclick="goToStep(1)">← Βήμα 1</button>
+          <button type="button" class="btn btn-primary" onclick="goToStep(3)">Συνέχεια στο Βήμα 3: Ποιητικός λόγος →</button>
+        </div>
+      `;
+
+      const optList = container.querySelector(`#step2-options`);
+      if (optList) {
+        tq.options.forEach(function (opt) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `option-card` + (appState.step2.selectedOptionId === opt.id ? ` is-selected` : ``);
+          btn.onclick = function () { selectThemeOption(opt.id); };
+
+          const marker = document.createElement(`span`);
+          marker.className = `option-marker`;
+          marker.setAttribute(`aria-hidden`, `true`);
+
+          const txt = document.createElement(`span`);
+          txt.textContent = opt.label;
+
+          btn.appendChild(marker);
+          btn.appendChild(txt);
+          optList.appendChild(btn);
+        });
+      }
+
+      if (chosenOpt) {
+        const fb = container.querySelector(`#step2-feedback-body`);
+        const fu = container.querySelector(`#step2-followup-prompt`);
+        if (fb) fb.textContent = chosenOpt.feedback;
+        if (fu) fu.textContent = `Επόμενο βήμα σκέψης: ` + chosenOpt.followUp;
+      }
+
+      const fuIn = container.querySelector(`#step2-followup-input`);
+      const cmIn = container.querySelector(`#step2-central-msg`);
+      const cvIn = container.querySelector(`#step2-cited-verse`);
+      if (fuIn) fuIn.value = appState.step2.followUpAnswer || ``;
+      if (cmIn) cmIn.value = appState.step2.centralMessage || ``;
+      if (cvIn) cvIn.value = appState.step2.citedVerse || ``;
+    }
+
+    function selectThemeOption(optId) {
+      appState.step2.selectedOptionId = optId;
+      renderWorkspace();
+      updateStatusAndNav();
+      persistState();
+    }
+
+    function updateStep2Field(field, val) {
+      appState.step2[field] = val;
+      updateStatusAndNav();
+      persistState();
+    }
+
+    /* --- STEP 3: Ανάλυση ποιητικού λόγου & συμβόλων --- */
+    function renderStep3(container) {
+      const poem = getActivePoem();
+      const categories = [`Όλα`, `Μεταφορές`, `Σύμβολα`, `Εικόνες & Παρομοιώσεις`, `Αντιθέσεις & Επαναλήψεις`];
+      const activeCat = appState.step3.activeCategory || `Όλα`;
+
+      container.innerHTML = `
+        <div class="step-header">
+          <p class="kicker">ΕΝΟΤΗΤΑ 3 ΑΠΟ 6</p>
+          <h2 class="step-heading">Ανάλυση ποιητικού λόγου &amp; συμβόλων</h2>
+          <p class="step-lead">
+            Εξερεύνησε μεταφορές, σύμβολα, εικόνες και αντιθέσεις. Σκέψου πρώτα την ερώτηση καθοδήγησης
+            και έπειτα σύγκρινε τη δική σου παρατήρηση με τις εναλλακτικές φιλολογικές αναγνώσεις.
+          </p>
+        </div>
+
+        <div class="folio-hint" style="margin-bottom: 0;">
+          <strong>Άσκηση στο κείμενο:</strong> Κάνε κλικ σε οποιονδήποτε στίχο στην αριστερή στήλη για να προσθέσεις τη δική σου επισήμανση (Μεταφορά, Σύμβολο, Εικόνα, Αντίθεση).
+        </div>
+
+        <div class="filter-tabs" id="step3-filters" role="tablist" aria-label="Φίλτρα εκφραστικών μέσων"></div>
+
+        <div id="step3-devices-list" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-quiet" onclick="goToStep(2)">← Βήμα 2</button>
+          <button type="button" class="btn btn-primary" onclick="goToStep(4)">Συνέχεια στο Βήμα 4: Συναίσθημα →</button>
+        </div>
+      `;
+
+      const filtersEl = container.querySelector(`#step3-filters`);
+      if (filtersEl) {
+        categories.forEach(function (cat) {
+          const b = document.createElement(`button`);
+          b.type = `button`;
+          b.className = `filter-tab` + (activeCat === cat ? ` is-active` : ``);
+          b.textContent = cat;
+          b.onclick = function () {
+            appState.step3.activeCategory = cat;
+            renderWorkspace();
+            persistState();
+          };
+          filtersEl.appendChild(b);
+        });
+      }
+
+      const listEl = container.querySelector(`#step3-devices-list`);
+      const filtered = poem.devices.filter(function (d) {
+        return activeCat === `Όλα` || d.category === activeCat;
+      });
+
+      if (listEl) {
+        if (filtered.length === 0) {
+          const emptyP = document.createElement(`p`);
+          emptyP.className = `field-help`;
+          emptyP.textContent = `Δεν υπάρχουν προκαθορισμένα λήμματα σε αυτή την κατηγορία για το συγκεκριμένο ποίημα. Επίλεξε «Όλα» ή επισήμανε δικό σου στίχο αριστερά!`;
+          listEl.appendChild(emptyP);
+        } else {
+          filtered.forEach(function (dev) {
+            const card = document.createElement(`article`);
+            card.className = `symbol-item`;
+
+            const hdr = document.createElement(`div`);
+            hdr.className = `symbol-header`;
+            const h3 = document.createElement(`h3`);
+            h3.className = `symbol-title`;
+            h3.textContent = dev.title + ` (` + dev.verseRef + `)`;
+            const badge = document.createElement(`span`);
+            badge.className = `symbol-kind`;
+            badge.textContent = dev.category;
+            hdr.appendChild(h3);
+            hdr.appendChild(badge);
+            card.appendChild(hdr);
+
+            const qP = document.createElement(`p`);
+            qP.style.margin = `0`;
+            qP.innerHTML = `<strong>Ερώτημα διερεύνησης:</strong> ` + dev.guidingQuestion;
+            card.appendChild(qP);
+
+            const fg = document.createElement(`div`);
+            fg.className = `field-group`;
+            const lbl = document.createElement(`label`);
+            lbl.className = `field-label`;
+            lbl.setAttribute(`for`, `refl-` + dev.id);
+            lbl.textContent = `Η δική σου ερμηνευτική υπόθεση`;
+            const ta = document.createElement(`textarea`);
+            ta.className = `textarea-box`;
+            ta.id = `refl-` + dev.id;
+            ta.style.minHeight = `74px`;
+            ta.placeholder = `Κατάγραψε πώς λειτουργεί αυτό το στοιχείο στο ποίημα…`;
+            ta.value = appState.step3.deviceReflections[dev.id] || ``;
+            ta.oninput = function () {
+              appState.step3.deviceReflections[dev.id] = ta.value;
+              updateStatusAndNav();
+              persistState();
+            };
+            fg.appendChild(lbl);
+            fg.appendChild(ta);
+            card.appendChild(fg);
+
+            const isRevealed = Boolean(appState.step3.revealedReadings[dev.id]);
+            const toggleBtn = document.createElement(`button`);
+            toggleBtn.type = `button`;
+            toggleBtn.className = `btn btn-secondary btn-sm`;
+            toggleBtn.style.alignSelf = `flex-start`;
+            toggleBtn.textContent = isRevealed ? `Απόκρυψη εναλλακτικών αναγνώσεων` : `Σύγκριση με εναλλακτικές αναγνώσεις AI`;
+            toggleBtn.onclick = function () {
+              appState.step3.revealedReadings[dev.id] = !isRevealed;
+              renderWorkspace();
+              persistState();
+            };
+            card.appendChild(toggleBtn);
+
+            if (isRevealed) {
+              const altBox = document.createElement(`div`);
+              altBox.className = `alt-reading-panel`;
+              const ul = document.createElement(`ul`);
+              ul.style.margin = `0`;
+              ul.style.paddingLeft = `1.2rem`;
+              dev.readings.forEach(function (r) {
+                const li = document.createElement(`li`);
+                li.textContent = r;
+                ul.appendChild(li);
+              });
+              altBox.appendChild(ul);
+              card.appendChild(altBox);
+            }
+
+            listEl.appendChild(card);
+          });
+        }
+      }
+    }
+
+    /* --- STEP 4: Συναισθηματική προσέγγιση & Καμπύλη Ατμόσφαιρας --- */
+    function getUserArcForPoem(poem) {
+      const saved = appState.step4.userArcByPoem[poem.id];
+      if (Array.isArray(saved) && saved.length === poem.baselineArc.length) {
+        return saved;
+      }
+      return poem.baselineArc.slice();
+    }
+
+    function renderStep4(container) {
+      const poem = getActivePoem();
+      const userArc = getUserArcForPoem(poem);
+
+      container.innerHTML = `
+        <div class="step-header">
+          <p class="kicker">ΕΝΟΤΗΤΑ 4 ΑΠΟ 6</p>
+          <h2 class="step-heading">Συναισθηματική προσέγγιση &amp; ατμόσφαιρα</h2>
+          <p class="step-lead">
+            Αποτίμησε τα συναισθήματα που γεννά το ποίημα και χαρτογράφησε τη συναισθηματική ένταση
+            ανά στροφή, συγκρίνοντας τη δική σου πρόσληψη με τη φιλολογική καμπύλη αναφοράς.
+          </p>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Επικρατούντα συναισθήματα &amp; τόνος (επίλεξε όσα σε εκφράζουν)</span>
+          <div class="tag-row" id="step4-emotion-tags"></div>
+        </div>
+
+        <div class="chart-wrap">
+          <h3 class="chart-title">Διακύμανση συναισθηματικής έντασης ανά στροφή</h3>
+          <div class="svg-chart-container" id="step4-arc-chart"></div>
+          <div class="slider-grid" id="step4-sliders"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="step4-notes">Πώς μεταβάλλεται η ατμόσφαιρα και πώς σε επηρεάζει ως αναγνώστη;</label>
+          <textarea class="textarea-box" id="step4-notes" placeholder="Περίγραψε τη συναισθηματική πορεία από την αρχή έως το τέλος του ποιήματος…" oninput="updateStep4Notes(this.value)"></textarea>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-quiet" onclick="goToStep(3)">← Βήμα 3</button>
+          <button type="button" class="btn btn-primary" onclick="goToStep(5)">Συνέχεια στο Βήμα 5: Συνομιλία με ΤΝ →</button>
+        </div>
+      `;
+
+      const tagsEl = container.querySelector(`#step4-emotion-tags`);
+      if (tagsEl) {
+        poem.emotionTags.forEach(function (emo) {
+          const isSel = appState.step4.selectedEmotions.indexOf(emo) >= 0;
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `tag` + (isSel ? ` is-selected` : ``);
+          btn.textContent = emo;
+          btn.onclick = function () { toggleEmotionTag(emo); };
+          tagsEl.appendChild(btn);
+        });
+      }
+
+      const slidersEl = container.querySelector(`#step4-sliders`);
+      if (slidersEl) {
+        poem.stanzaLabels.forEach(function (lblText, idx) {
+          const fg = document.createElement(`div`);
+          fg.className = `field-group`;
+
+          const lbl = document.createElement(`label`);
+          lbl.className = `field-label`;
+          lbl.style.fontSize = `0.85rem`;
+          lbl.setAttribute(`for`, `arc-slider-` + idx);
+          lbl.textContent = lblText + `: ` + userArc[idx] + `%`;
+
+          const rng = document.createElement(`input`);
+          rng.type = `range`;
+          rng.min = `10`;
+          rng.max = `100`;
+          rng.step = `5`;
+          rng.value = String(userArc[idx]);
+          rng.className = `range-input`;
+          rng.id = `arc-slider-` + idx;
+          rng.oninput = function () {
+            updateArcPoint(idx, Number(rng.value), lbl, lblText);
+          };
+
+          fg.appendChild(lbl);
+          fg.appendChild(rng);
+          slidersEl.appendChild(fg);
+        });
+      }
+
+      const notesEl = container.querySelector(`#step4-notes`);
+      if (notesEl) notesEl.value = appState.step4.atmosphereNotes || ``;
+
+      drawEmotionalArcSvg(poem, userArc);
+    }
+
+    function toggleEmotionTag(emo) {
+      const idx = appState.step4.selectedEmotions.indexOf(emo);
+      if (idx >= 0) appState.step4.selectedEmotions.splice(idx, 1);
+      else appState.step4.selectedEmotions.push(emo);
+      renderWorkspace();
+      updateStatusAndNav();
+      persistState();
+    }
+
+    function updateArcPoint(stanzaIdx, val, labelEl, labelBase) {
+      const poem = getActivePoem();
+      const arc = getUserArcForPoem(poem);
+      arc[stanzaIdx] = val;
+      appState.step4.userArcByPoem[poem.id] = arc;
+      if (labelEl) labelEl.textContent = labelBase + `: ` + val + `%`;
+      drawEmotionalArcSvg(poem, arc);
+      persistState();
+    }
+
+    function updateStep4Notes(val) {
+      appState.step4.atmosphereNotes = val;
+      updateStatusAndNav();
+      persistState();
+    }
+
+    function drawEmotionalArcSvg(poem, userArc) {
+      const container = document.getElementById(`step4-arc-chart`);
+      if (!container) return;
+
+      const w = 640;
+      const h = 210;
+      const padL = 46;
+      const padR = 116;
+      const padT = 22;
+      const padB = 38;
+      const innerW = w - padL - padR;
+      const innerH = h - padT - padB;
+      const n = poem.stanzaLabels.length;
+
+      function xPos(i) {
+        if (n <= 1) return padL + innerW / 2;
+        return padL + (i / (n - 1)) * innerW;
+      }
+      function yPos(val) {
+        return padT + innerH - ((val - 10) / 90) * innerH;
+      }
+
+      const basePts = poem.baselineArc.map(function (v, i) { return xPos(i).toFixed(1) + `,` + yPos(v).toFixed(1); }).join(` `);
+      const userPts = userArc.map(function (v, i) { return xPos(i).toFixed(1) + `,` + yPos(v).toFixed(1); }).join(` `);
+
+      let gridSvg = ``;
+      [25, 50, 75, 100].forEach(function (tick) {
+        const y = yPos(tick).toFixed(1);
+        gridSvg += `<line x1="` + padL + `" y1="` + y + `" x2="` + (w - padR) + `" y2="` + y + `" stroke="var(--outline-variant)" stroke-dasharray="2 4" stroke-width="1" />`;
+        gridSvg += `<text x="` + (padL - 8) + `" y="` + (Number(y) + 4) + `" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">` + tick + `%</text>`;
+      });
+
+      let xLabelsSvg = ``;
+      poem.stanzaLabels.forEach(function (lbl, i) {
+        const x = xPos(i).toFixed(1);
+        const shortLbl = lbl.split(` `).slice(0, 2).join(` `);
+        xLabelsSvg += `<text x="` + x + `" y="` + (h - 10) + `" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">` + shortLbl + `</text>`;
+      });
+
+      let baseDots = ``;
+      let userDots = ``;
+      poem.baselineArc.forEach(function (v, i) {
+        baseDots += `<circle cx="` + xPos(i).toFixed(1) + `" cy="` + yPos(v).toFixed(1) + `" r="3.5" fill="var(--data-context)" />`;
+      });
+      userArc.forEach(function (v, i) {
+        userDots += `<circle cx="` + xPos(i).toFixed(1) + `" cy="` + yPos(v).toFixed(1) + `" r="4.5" fill="var(--data-1)" />`;
+      });
+
+      const lastIdx = n - 1;
+      const baseEndY = yPos(poem.baselineArc[lastIdx]);
+      const userEndY = yPos(userArc[lastIdx]);
+      const endX = xPos(lastIdx) + 10;
+      const adjustedBaseY = Math.abs(baseEndY - userEndY) < 16 ? (baseEndY > userEndY ? baseEndY + 10 : baseEndY - 10) : baseEndY;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ` + w + ` ` + h + `" width="100%" height="210" role="img" aria-label="Γράφημα συναισθηματικής έντασης ανά στροφή">
+          ` + gridSvg + `
+          <polyline fill="none" stroke="var(--data-context)" stroke-width="1.75" stroke-linecap="square" stroke-dasharray="4 3" points="` + basePts + `" />
+          <polyline fill="none" stroke="var(--data-1)" stroke-width="2.2" stroke-linecap="square" points="` + userPts + `" />
+          ` + baseDots + userDots + xLabelsSvg + `
+          <text x="` + endX.toFixed(1) + `" y="` + (adjustedBaseY + 4).toFixed(1) + `" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-style="italic" font-size="12">Αναφορά</text>
+          <text x="` + endX.toFixed(1) + `" y="` + (userEndY + 4).toFixed(1) + `" fill="var(--data-1)" font-family="var(--font-body)" font-style="italic" font-weight="600" font-size="12">Η δική σου</text>
+        </svg>
+      `;
+    }
+
+    /* --- STEP 5: Συνομιλία με την Τεχνητή Νοημοσύνη (Μαιευτικός Διάλογος) --- */
+    function generateSocraticResponse(poem, questionText) {
+      const q = questionText.toLowerCase();
+      const userTheme = (appState.step2.centralMessage || ``).trim();
+      const annotations = appState.verseAnnotations[poem.id] || [];
+      const firstVerse = annotations.length > 0
+        ? `«` + annotations[0].verseText + `» (στ. ` + annotations[0].verseIdx + `)`
+        : `«` + poem.stanzas[0][0] + `»`;
+
+      if (q.indexOf(`σύμβολ`) >= 0 || q.indexOf(`μεταφορ`) >= 0) {
+        const dev = poem.devices[0];
+        return {
+          text: `Για το ποίημα «` + poem.title + `», το κεντρικό στοιχείο «` + dev.title + `» (` + dev.verseRef + `) λειτουργεί πολυσημικά: δεν μεταφέρει ένα κλειστό δίδαγμα, αλλά αφήνει στον αναγνώστη χώρο να προβάλλει τη δική του εμπειρία.`,
+          altPerspective: `Εναλλακτική οπτική: ` + dev.readings[1],
+          counterQuestion: `Κριτικό ερώτημα: Αν αντικαθιστούσαμε αυτό το σύμβολο με κυριολεκτική διατύπωση, τι θα έχανε ο στίχος ` + firstVerse + `;`
+        };
+      }
+
+      if (q.indexOf(`διαφορετικ`) >= 0 || q.indexOf(`εναλλακτ`) >= 0 || q.indexOf(`άλλη ερμηνεία`) >= 0) {
+        return {
+          text: `Βεβαίως! Στη λογοτεχνία η ερμηνεία δεν είναι μονοσήμαντη. ` + (userTheme ? `Εσύ πρότεινες ως κεντρικό μήνυμα: «` + userTheme + `». ` : ``) + `Ένας άλλος αναγνώστης θα μπορούσε να μετατοπίσει το βάρος από το άτομο στο συλλογικό ή ιστορικό πλαίσιο της εποχής.`,
+          altPerspective: `Εναλλακτική οπτική: ` + (poem.devices[poem.devices.length - 1].readings[1] || poem.devices[0].readings[0]),
+          counterQuestion: `Ποιον στίχο από το «` + poem.title + `» θα χρησιμοποιούσες για να αμφισβητήσεις αυτή τη δεύτερη ανάγνωση;`
+        };
+      }
+
+      if (q.indexOf(`τίτλ`) >= 0 || q.indexOf(`περιεχόμεν`) >= 0) {
+        return {
+          text: `Ο τίτλος «` + poem.title + `» λειτουργεί ως ερμηνευτικό κλειδί: προετοιμάζει τον αναγνώστη για μια συγκεκριμένη προσδοκία, την οποία το κυρίως σώμα του ποιήματος είτε ανατρέπει είτε διευρύνει.`,
+          altPerspective: `Ενδιαφέρουσα σύγκριση: Δες την απόσταση ανάμεσα στον τίτλο και τον καταληκτικό στίχο («` + poem.stanzas[poem.stanzas.length - 1].slice(-1)[0] + `»).`,
+          counterQuestion: `Αν έδινες έναν εναλλακτικό τίτλο στο ποίημα με βάση την τελευταία στροφή, ποιος θα ήταν και γιατί;`
+        };
+      }
+
+      return {
+        text: `Εύστοχο ερώτημα για το έργο του ` + poem.poet + `. Ας επιστρέψουμε στο κείμενο (` + firstVerse + `): η δύναμη του ποιήματος βρίσκεται στη σχέση ανάμεσα σε αυτό που λέγεται ρητά και σε όσα υπονοούνται μέσα από τις παύσεις, τις αντιθέσεις και τη διάθεση του ομιλητή.`,
+        altPerspective: `Κριτική υπενθύμιση: Μην αποδέχεσαι καμία έτοιμη ερμηνεία χωρίς να ελέγξεις αν επιβεβαιώνεται από τουλάχιστον δύο διαφορετικές στροφές.`,
+        counterQuestion: `Συμφωνείς με την υπόθεση που διατύπωσες στο Βήμα 2 ή βλέπεις τώρα μια νέα διάσταση στο ποίημα;`
+      };
+    }
+
+    function renderStep5(container) {
+      const poem = getActivePoem();
+      const thread = appState.step5.messages[poem.id] || [];
+      const suggestedPrompts = [
+        `Γιατί ο ποιητής χρησιμοποιεί αυτό το σύμβολο;`,
+        `Θα μπορούσε να υπάρχει διαφορετική ερμηνεία;`,
+        `Πώς συνδέεται ο τίτλος με το περιεχόμενο;`,
+        `Ποιοι στίχοι στηρίζουν ή αμφισβητούν την υπόθεσή μου;`
+      ];
+
+      container.innerHTML = `
+        <div class="step-header">
+          <p class="kicker">ΕΝΟΤΗΤΑ 5 ΑΠΟ 6</p>
+          <h2 class="step-heading">Συνομιλία με την Τεχνητή Νοημοσύνη</h2>
+          <p class="step-lead">
+            Θέσε κριτικά ερωτήματα για το ποίημα «${poem.title}». Ο ψηφιακός βοηθός προτείνει
+            εναλλακτικές ερμηνείες και αντι-ερωτήματα, ενώ εσύ αξιολογείς κριτικά κάθε απάντηση.
+          </p>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Ενδεικτικά ερωτήματα φιλολογικού διαλόγου</span>
+          <div class="tag-row" id="step5-prompt-chips"></div>
+        </div>
+
+        <div class="dialogue-thread" id="step5-thread" aria-live="polite"></div>
+
+        <div class="input-row">
+          <div class="field-group">
+            <label class="field-label" for="step5-question-input">Το ερώτημά σου προς τον ψηφιακό βοηθό</label>
+            <input type="text" class="input-line" id="step5-question-input" placeholder="Π.χ. Πώς συνδέεται ο τίτλος με την τελευταία στροφή;" oninput="appState.step5.draftQuestion = this.value">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="submitDialogueQuestion()">Αποστολή ερωτήματος</button>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-quiet" onclick="goToStep(4)">← Βήμα 4</button>
+          <button type="button" class="btn btn-primary" onclick="goToStep(6)">Συνέχεια στο Βήμα 6: Τελική ερμηνεία →</button>
+        </div>
+      `;
+
+      const chipsEl = container.querySelector(`#step5-prompt-chips`);
+      if (chipsEl) {
+        suggestedPrompts.forEach(function (pr) {
+          const b = document.createElement(`button`);
+          b.type = `button`;
+          b.className = `tag`;
+          b.textContent = pr;
+          b.onclick = function () {
+            appState.step5.draftQuestion = pr;
+            submitDialogueQuestion();
+          };
+          chipsEl.appendChild(b);
+        });
+      }
+
+      const qIn = container.querySelector(`#step5-question-input`);
+      if (qIn) {
+        qIn.value = appState.step5.draftQuestion || ``;
+        qIn.onkeydown = function (ev) {
+          if (ev.key === `Enter`) {
+            ev.preventDefault();
+            submitDialogueQuestion();
+          }
+        };
+      }
+
+      const threadEl = container.querySelector(`#step5-thread`);
+      if (threadEl) {
+        if (thread.length === 0) {
+          threadEl.innerHTML = `<p class="field-help" style="margin: var(--space-sm);">Δεν έχει ξεκινήσει ακόμη διάλογος για αυτό το ποίημα. Επίλεξε ένα από τα ενδεικτικά ερωτήματα παραπάνω ή γράψε τη δική σου απορία.</p>`;
+        } else {
+          thread.forEach(function (msg, idx) {
+            const card = document.createElement(`div`);
+            card.className = `msg-card ` + (msg.role === `user` ? `is-user` : `is-ai`);
+
+            const meta = document.createElement(`div`);
+            meta.className = `msg-meta`;
+            meta.textContent = msg.role === `user` ? `Εσύ (Ερευνητής)` : `PoetryLab AI · Μαιευτική καθοδήγηση`;
+            card.appendChild(meta);
+
+            const bodyP = document.createElement(`p`);
+            bodyP.style.margin = `0`;
+            bodyP.textContent = msg.text;
+            card.appendChild(bodyP);
+
+            if (msg.role === `ai`) {
+              if (msg.altPerspective) {
+                const altP = document.createElement(`p`);
+                altP.style.margin = `0`;
+                altP.style.fontSize = `0.9rem`;
+                altP.style.color = `var(--secondary)`;
+                altP.textContent = msg.altPerspective;
+                card.appendChild(altP);
+              }
+              if (msg.counterQuestion) {
+                const cqP = document.createElement(`p`);
+                cqP.style.margin = `0`;
+                cqP.style.fontStyle = `italic`;
+                cqP.textContent = msg.counterQuestion;
+                card.appendChild(cqP);
+              }
+              const stanceRow = document.createElement(`div`);
+              stanceRow.style.display = `flex`;
+              stanceRow.style.flexWrap = `wrap`;
+              stanceRow.style.gap = `var(--space-xs)`;
+              stanceRow.style.marginTop = `var(--space-xs)`;
+
+              const btnAgree = document.createElement(`button`);
+              btnAgree.type = `button`;
+              btnAgree.className = `btn btn-sm ` + (msg.stance === `agree` ? `btn-primary` : `btn-quiet`);
+              btnAgree.textContent = `Τεκμηριώνω τη θέση`;
+              btnAgree.onclick = function () { setAiStance(idx, `agree`); };
+
+              const btnCrit = document.createElement(`button`);
+              btnCrit.type = `button`;
+              btnCrit.className = `btn btn-sm ` + (msg.stance === `challenge` ? `btn-secondary` : `btn-quiet`);
+              btnCrit.textContent = `Διατυπώνω αντίλογο`;
+              btnCrit.onclick = function () { setAiStance(idx, `challenge`); };
+
+              const btnSave = document.createElement(`button`);
+              btnSave.type = `button`;
+              btnSave.className = `btn btn-quiet btn-sm`;
+              btnSave.textContent = `+ Στη σύνθεση`;
+              btnSave.onclick = function () { appendAiNoteToSynthesis(msg); };
+
+              stanceRow.appendChild(btnAgree);
+              stanceRow.appendChild(btnCrit);
+              stanceRow.appendChild(btnSave);
+              card.appendChild(stanceRow);
+            }
+
+            threadEl.appendChild(card);
+          });
+          threadEl.scrollTop = threadEl.scrollHeight;
+        }
+      }
+    }
+
+    function submitDialogueQuestion() {
+      const poem = getActivePoem();
+      const inputEl = document.getElementById(`step5-question-input`);
+      const qText = (inputEl ? inputEl.value : appState.step5.draftQuestion || ``).trim();
+      if (qText.length < 3) {
+        flashFeedback(`Γράψτε ένα ερώτημα για να απαντήσει ο βοηθός.`, true);
+        return;
+      }
+
+      if (!appState.step5.messages[poem.id]) appState.step5.messages[poem.id] = [];
+      appState.step5.messages[poem.id].push({ role: `user`, text: qText });
+      const aiReply = generateSocraticResponse(poem, qText);
+      appState.step5.messages[poem.id].push({
+        role: `ai`,
+        text: aiReply.text,
+        altPerspective: aiReply.altPerspective,
+        counterQuestion: aiReply.counterQuestion,
+        stance: ``
+      });
+      appState.step5.draftQuestion = ``;
+      renderWorkspace();
+      updateStatusAndNav();
+      persistState();
+    }
+
+    function setAiStance(msgIdx, stance) {
+      const poem = getActivePoem();
+      const list = appState.step5.messages[poem.id] || [];
+      if (list[msgIdx]) {
+        list[msgIdx].stance = stance;
+        renderWorkspace();
+        persistState();
+      }
+    }
+
+    function appendAiNoteToSynthesis(msg) {
+      const snippet = msg.text + (msg.altPerspective ? ` ` + msg.altPerspective : ``);
+      appState.step6.synthesisText = (appState.step6.synthesisText ? appState.step6.synthesisText + `\n\n` : ``) + snippet;
+      flashFeedback(`Η σημείωση προστέθηκε στο Βήμα 6 (Τελική ερμηνεία).`, false);
+      updateStatusAndNav();
+      persistState();
+    }
+
+    /* --- STEP 6: Δημιουργία τελικής ερμηνείας --- */
+    function buildDraftFromWorkspace() {
+      const poem = getActivePoem();
+      const tq = poem.themeQuestion;
+      const opt = tq.options.find(function (o) { return o.id === appState.step2.selectedOptionId; });
+      const annotations = appState.verseAnnotations[poem.id] || [];
+      const emotions = appState.step4.selectedEmotions || [];
+
+      const parts = [];
+      parts.push(`ΕΡΜΗΝΕΥΤΙΚΗ ΠΡΟΣΕΓΓΙΣΗ: «` + poem.title + `» — ` + poem.poet);
+      parts.push(``);
+      parts.push(`1. Κεντρικό Θέμα & Υπόθεση:`);
+      if (opt) parts.push(`Αρχική ερμηνευτική κατεύθυνση: ` + opt.label + `.`);
+      if (appState.step2.centralMessage) parts.push(`Κεντρικό μήνυμα: ` + appState.step2.centralMessage);
+      if (appState.step2.followUpAnswer) parts.push(`Ανάπτυξη: ` + appState.step2.followUpAnswer);
+      if (appState.step2.citedVerse) parts.push(`Βασικό τεκμήριο: ` + appState.step2.citedVerse);
+
+      parts.push(``);
+      parts.push(`2. Ποιητικός Λόγος & Σύμβολα:`);
+      if (annotations.length > 0) {
+        annotations.forEach(function (a) {
+          parts.push(`- Στ. ` + a.verseIdx + ` (` + a.trope + `): «` + a.verseText + `»` + (a.note ? ` — ` + a.note : ``));
+        });
+      } else {
+        parts.push(`(Συμπληρώστε παρατηρήσεις για μεταφορές, σύμβολα και αντιθέσεις από το Βήμα 3.)`);
+      }
+
+      const reflEntries = Object.keys(appState.step3.deviceReflections).filter(function (k) {
+        return (appState.step3.deviceReflections[k] || ``).trim().length > 0;
+      });
+      if (reflEntries.length > 0) {
+        reflEntries.forEach(function (k) {
+          parts.push(`- Παρατήρηση συμβόλου: ` + appState.step3.deviceReflections[k]);
+        });
+      }
+
+      parts.push(``);
+      parts.push(`3. Συναισθηματική Ατμόσφαιρα & Πρόσληψη:`);
+      if (emotions.length > 0) parts.push(`Κυρίαρχα συναισθήματα: ` + emotions.join(`, `) + `.`);
+      if (appState.step4.atmosphereNotes) parts.push(appState.step4.atmosphereNotes);
+
+      parts.push(``);
+      parts.push(`4. Κριτική Σύνθεση & Εναλλακτικές Αναγνώσεις:`);
+      parts.push(`Με βάση τον διάλογο με την ΤΝ και τα τεκμήρια του κειμένου, η τελική μου ερμηνεία συνοψίζεται στο ότι…`);
+
+      return parts.join(`\n`);
+    }
+
+    function renderStep6(container) {
+      const poem = getActivePoem();
+      const annotations = appState.verseAnnotations[poem.id] || [];
+      const hasThesis = Boolean(appState.step2.centralMessage && appState.step2.centralMessage.trim().length > 5);
+      const hasVerses = annotations.length > 0 || Boolean(appState.step2.citedVerse && appState.step2.citedVerse.trim().length > 4);
+      const hasDevices = annotations.length > 0 || Object.keys(appState.step3.deviceReflections).length > 0;
+      const hasEmotion = (appState.step4.selectedEmotions || []).length > 0 || Boolean(appState.step4.atmosphereNotes);
+      const hasCritical = (appState.step5.messages[poem.id] || []).length > 0;
+
+      const checks = [
+        { ok: hasThesis, label: `Σαφής διατύπωση κεντρικού θέματος` },
+        { ok: hasVerses, label: `Τεκμηρίωση με αναφορές σε στίχους` },
+        { ok: hasDevices, label: `Σύνδεση εκφραστικών μέσων & συμβόλων` },
+        { ok: hasEmotion, label: `Αποτίμηση συναισθηματικής ατμόσφαιρας` },
+        { ok: hasCritical, label: `Διάλογος & κριτική στάση προς ΤΝ` }
+      ];
+
+      container.innerHTML = `
+        <div class="step-header">
+          <p class="kicker">ΕΝΟΤΗΤΑ 6 ΑΠΟ 6</p>
+          <h2 class="step-heading">Δημιουργία τελικής ερμηνείας</h2>
+          <p class="step-lead">
+            Συγκέντρωσε τις απαντήσεις σου από όλα τα βήματα σε μια ενιαία, τεκμηριωμένη ερμηνευτική προσέγγιση.
+            Μπορείς να δημιουργήσεις προσχέδιο από τις σημειώσεις σου, να το επεξεργαστείς ελεύθερα και να το εξαγάγεις.
+          </p>
+        </div>
+
+        <div>
+          <p class="field-label" style="margin: 0 0 var(--space-xs) 0;">Αυτοαξιολόγηση ερμηνευτικής πληρότητας</p>
+          <div class="rubric-list" id="step6-rubric"></div>
+        </div>
+
+        <div class="input-row">
+          <button type="button" class="btn btn-secondary" onclick="compileSynthesisDraft()">Σύνθεση προσχεδίου από τις απαντήσεις μου</button>
+          <button type="button" class="btn btn-quiet" onclick="copySynthesisToClipboard()">Αντιγραφή κειμένου</button>
+          <button type="button" class="btn btn-primary" onclick="exportInterpretation()">Εξαγωγή ερμηνείας (.txt)</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="step6-synthesis-textarea">Τελική ερμηνευτική σύνθεση (επεξεργάσιμο κείμενο)</label>
+          <textarea class="textarea-box" id="step6-synthesis-textarea" rows="12" placeholder="Πάτησε «Σύνθεση προσχεδίου από τις απαντήσεις μου» ή γράψε απευθείας τη συνολική σου ερμηνεία…" oninput="updateSynthesisText(this.value)"></textarea>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-quiet" onclick="goToStep(5)">← Βήμα 5</button>
+          <span class="field-help">Έτοιμο για παρουσίαση στην ακαδημαϊκή εργασία.</span>
+        </div>
+      `;
+
+      const rubricEl = container.querySelector(`#step6-rubric`);
+      if (rubricEl) {
+        checks.forEach(function (c) {
+          const item = document.createElement(`div`);
+          item.className = `rubric-item` + (c.ok ? ` is-met` : ``);
+          item.textContent = (c.ok ? `✓ ` : `○ `) + c.label;
+          rubricEl.appendChild(item);
+        });
+      }
+
+      const ta = container.querySelector(`#step6-synthesis-textarea`);
+      if (ta) ta.value = appState.step6.synthesisText || ``;
+    }
+
+    function compileSynthesisDraft() {
+      const draft = buildDraftFromWorkspace();
+      appState.step6.synthesisText = draft;
+      const ta = document.getElementById(`step6-synthesis-textarea`);
+      if (ta) ta.value = draft;
+      flashFeedback(`Το προσχέδιο συντέθηκε από τις σημειώσεις σας.`, false);
+      updateStatusAndNav();
+      persistState();
+    }
+
+    function updateSynthesisText(val) {
+      appState.step6.synthesisText = val;
+      updateStatusAndNav();
+      persistState();
+    }
+
+    async function copySynthesisToClipboard() {
+      const txt = (appState.step6.synthesisText || ``).trim() || buildDraftFromWorkspace();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+          flashFeedback(`Το κείμενο αντιγράφηκε στο πρόχειρο.`, false);
+        } else {
+          flashFeedback(`Επιλέξτε και αντιγράψτε το κείμενο από το πλαίσιο.`, true);
+        }
+      } catch (err) {
+        flashFeedback(`Επιλέξτε και αντιγράψτε το κείμενο από το πλαίσιο.`, true);
+      }
+    }
+
+    function exportInterpretation() {
+      const poem = getActivePoem();
+      const content = (appState.step6.synthesisText || ``).trim() || buildDraftFromWorkspace();
+      const safeName = `PoetryLab_AI_` + poem.id + `.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: safeName
+        });
+        flashFeedback(`Εξήχθη το αρχείο ` + safeName + `.`, false);
+      } else {
+        flashFeedback(`Δημιουργήθηκε το κείμενο εξαγωγής στο Βήμα 6.`, false);
+      }
+    }
+
+    function handleResetLab(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Επιβεβαίωση επαναφοράς;`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Επαναφορά`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Επαναφορά`;
+      appState = createInitialState();
+      renderPoemFolio();
+      renderWorkspace();
+      updateStatusAndNav();
+      persistState();
+      flashFeedback(`Το εργαστήριο επαναφέρθηκε στην αρχική κατάσταση.`, false);
+    }
+
+    /* =====================================================================
+       8. INITIALIZATION
+       ===================================================================== */
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(createInitialState(), saved);
+          }
+        }
+      } catch (err) {
+        /* Start with clean default state */
+      }
+
+      renderPoemFolio();
+      renderWorkspace();
+      updateStatusAndNav();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
